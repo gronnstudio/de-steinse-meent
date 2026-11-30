@@ -221,14 +221,17 @@ window.GRONN_BACKBONE = {
       <li>Meentlid worden</li><li>Kernteam of bestuur</li><li>School of zorgpartner</li><li>Grond aanbieden</li><li>Bedrijf of sponsor</li>
     </ul>
   </div>
-  <form class="form glass" id="joinForm">
+  <form class="form glass" id="joinForm" action="https://formsubmit.co/hello@gronn.studio" method="POST">
+    <input type="hidden" name="_subject" value="Aanmelding De Steinse Meent">
+    <input type="hidden" name="_template" value="table">
+    <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <label>Naam<input type="text" name="naam" required autocomplete="name"></label>
     <label>E-mail<input name="email" type="email" required autocomplete="email"></label>
     <label>Ik wil
       <select name="rol" id="rolSel"><option>een tegel claimen bij de lancering</option><option>meentlid worden</option><option>in het kernteam of bestuur</option><option>als school of zorgpartner meedoen</option><option>grond aanbieden</option><option>sponsoren als bedrijf</option></select>
     </label>
     <button class="btn-glow" type="submit">Zet me op de lijst</button>
-    <p class="mono fine" id="formMsg">Voorbeeldformulier: het verstuurt nog niets.</p>
+    <p class="mono fine" id="formMsg" aria-live="polite">We gebruiken je gegevens alleen om je over De Steinse Meent te mailen. Afmelden kan altijd.</p>
   </form>
 </section>
 
@@ -238,7 +241,7 @@ window.GRONN_BACKBONE = {
   <p class="foot-big">De Steinse <span class="grad">Meent</span></p>
   <div class="foot-row mono">
     <span>Stichting De Steinse Meent (i.o.) · Stein, Zuid-Limburg</span>
-    <span>Initiatief van Nick Peters · ontwerp GRØNN Studio</span>
+    <span>Initiatief van Nick Peters · <a href="mailto:hello@gronn.studio">hello@gronn.studio</a> · <a href="tel:+31618118014">06 181 180 14</a></span>
     <span>Sfeerbeelden: Unsplash</span>
   </div>
 </footer>

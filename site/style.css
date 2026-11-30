@@ -48,6 +48,7 @@ a{color:inherit}
 @keyframes blink{50%{opacity:.25}}
 .cta-mini{background:var(--yellow);color:#111;text-decoration:none;font:700 .8rem var(--body);padding:9px 16px;border-radius:999px}
 @media(max-width:640px){.pill-live{display:none}}
+@media(max-width:360px){.mark{font-size:.92rem;gap:8px}.cta-mini{padding:9px 12px}.top-right{gap:6px}}
 
 /* HERO */
 .hero{position:relative;min-height:100svh;display:grid;grid-template-columns:1.2fr .8fr;align-items:end;gap:32px;padding:120px var(--gut) 90px;overflow:hidden;isolation:isolate}
@@ -130,7 +131,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .tier .tag{display:inline-block;margin-left:8px;font:600 .56rem var(--mono);letter-spacing:.1em;text-transform:uppercase;background:var(--yellow);color:#111;padding:3px 7px;border-radius:6px;vertical-align:middle}
 .custom{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;margin-top:10px}
 .custom-row{display:flex;align-items:center;gap:6px;font:700 1.3rem var(--display)}
-.custom input{width:110px;background:transparent;border:0;border-bottom:2px solid var(--glass-b);color:#fff;font:700 1.3rem var(--display);padding:2px 4px;text-align:right}
+.custom input{width:110px;min-height:44px;background:transparent;border:0;border-bottom:2px solid var(--glass-b);color:#fff;font:700 1.3rem var(--display);padding:2px 4px;text-align:right}
 .custom input:focus{outline:0;border-color:var(--yellow)}
 .wall{padding:20px}
 .wall-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:14px}
@@ -154,7 +155,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .seal{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;text-align:center;font:700 .58rem/1.1 var(--mono);color:#fff;background:radial-gradient(circle at 30% 30%,var(--purple-hi),var(--purple));transform:rotate(-12deg);box-shadow:0 0 0 4px #f4efe1,0 0 0 5px var(--purple)}
 .deed h3{font-size:clamp(1.6rem,3vw,2.3rem);margin-top:8px;color:#14291f}
 .deed-name{margin:6px 0 14px;color:#5b665e}
-.deed-name input{font:600 1.05rem var(--display);border:0;border-bottom:1.5px dashed #9aa39c;background:transparent;color:var(--purple);width:min(240px,100%);padding:2px 0}
+.deed-name input{font:600 1.05rem var(--display);border:0;border-bottom:1.5px dashed #9aa39c;background:transparent;color:var(--purple);width:min(240px,100%);min-height:44px;padding:2px 0}
 .deed-name input:focus{outline:0;border-bottom-color:var(--purple)}
 .deed-facts{margin:0;display:grid;gap:6px}
 .deed-facts div{display:grid;grid-template-columns:90px 1fr;gap:10px;border-bottom:1px solid rgba(29,36,31,.1);padding-bottom:6px;font-size:.9rem}
@@ -193,7 +194,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .budget-bar{display:flex;height:64px;border-radius:14px;overflow:hidden}
 .budget-bar div{transition:flex .3s,filter .2s}
 .budget-bar div:hover{filter:brightness(1.2);flex-grow:1.4!important}
-.budget-legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 28px;margin-top:16px}
+.budget-legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:2px 28px;margin-top:16px}
 .budget-legend div{display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px solid var(--line);font-size:.92rem;transition:background .2s}
 .budget-legend div.hl{background:rgba(255,255,255,.06)}
 .budget-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:10px}
@@ -215,6 +216,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .form select option{color:#111}
 .form input:focus,.form select:focus{outline:2px solid var(--yellow);outline-offset:1px}
 .form .btn-glow{justify-content:center}
+.form .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.form .fine a,.foot a{color:inherit}
 
 /* footer */
 .foot{padding:80px var(--gut) 150px;border-top:1px solid var(--line)}
@@ -239,7 +242,7 @@ html.gb-contrast .grain,html.gb-contrast .aurora{display:none}
 :is(.gb-cirkellink,a:has(> .gb-cirkellink)):is(:hover,:focus-visible) .gb-cirkel{color:#fff}
 .gb-flap svg{color:var(--yellow)}
 .hero{padding-bottom:140px}
-.budget-legend{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.budget-legend{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
 .budget-legend b{white-space:nowrap}
 .impact b{font-size:clamp(2.2rem,4.6vw,4.2rem)}
 .impact-grid{gap:32px}
