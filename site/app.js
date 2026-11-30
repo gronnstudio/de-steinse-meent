@@ -7,112 +7,6 @@ const nl = (n) => Math.round(n).toLocaleString("nl-NL");
 const eur = (n) => "€ " + Math.round(n).toLocaleString("nl-NL");
 let seed = 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
 
-// ================= HET GROEIENDE BOS =================
-const cv = $("#forest"), ctx = cv.getContext("2d");
-const PLANTS = []; // vaste, herhaalbare set
-const KINDS = [
-  { k: "hoog", n: 14, max: .62, w: .11, mat: 12, col: ["#2f6b3f", "#3f8a4f", "#5aa35c"] },
-  { k: "laag", n: 22, max: .38, w: .075, mat: 8, col: ["#4f9a52", "#6fb35d", "#86c06a"] },
-  { k: "struik", n: 40, max: .17, w: .045, mat: 4, col: ["#6aa84f", "#86bb5d", "#9fd07a"] },
-  { k: "kruid", n: 70, max: .06, w: .022, mat: 1.5, col: ["#9fd07a", "#b9de8f", "#7fb069"] },
-];
-KINDS.forEach((K) => { for (let i = 0; i < K.n; i++) PLANTS.push({ ...K, x: rnd(), z: rnd(), start: 2027.8 + rnd() * (K.k === "hoog" ? .4 : 2.5), c: K.col[i % 3], bloom: rnd() < .35, ph: rnd() * 6.28 }); });
-PLANTS.sort((a, b) => a.z - b.z);
-let W = 0, H = 0, DPR = 1, year = 2027, target = 2040, t0 = 0;
-const fit = () => { DPR = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); };
-addEventListener("resize", () => { fit(); draw(performance.now()); });
-const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 2.2);
-
-function draw(now) {
-  const p = (year - 2027) / 13; // 0..1
-  // lucht: van koele dageraad naar warme gouden avond
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, `hsl(${215 - p * 25},45%,${8 + p * 6}%)`);
-  g.addColorStop(.55, `hsl(${160 - p * 20},35%,${12 + p * 8}%)`);
-  g.addColorStop(1, "#07110c");
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  // zon
-  const sx = W * .72, sy = H * (.42 - p * .08);
-  const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, H * .5);
-  sg.addColorStop(0, `rgba(255,235,0,${.18 + p * .25})`); sg.addColorStop(.3, `rgba(176,74,209,${.06 + p * .08})`); sg.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
-  // heuvels Maasvallei
-  const ground = H * .78;
-  ctx.fillStyle = "rgba(20,48,36,.8)";
-  ctx.beginPath(); ctx.moveTo(0, ground - H * .08);
-  for (let x = 0; x <= W; x += 20) ctx.lineTo(x, ground - H * .08 - Math.sin(x / W * 3.2 + 1) * H * .04);
-  ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
-  ctx.fillStyle = "#0b1d14"; ctx.fillRect(0, ground, W, H - ground);
-  const t = now / 1000;
-  for (const P of PLANTS) {
-    const gr = ease((year - P.start) / P.mat);
-    if (gr <= 0) { // nog niet geplant: alleen een stipje plantgat na de aanplant
-      continue;
-    }
-    const depth = .55 + P.z * .45; // achter klein, voor groot
-    const x = P.x * W, base = ground + (P.z - .5) * H * .14;
-    const h = P.max * H * gr * depth, r = Math.max(2, P.w * Math.min(W, 1400) * (.35 + gr * .65) * depth);
-    const sway = still() ? 0 : Math.sin(t * .8 + P.ph) * 2 * gr;
-    ctx.globalAlpha = .55 + P.z * .45;
-    if (P.k === "hoog" || P.k === "laag") {
-      ctx.strokeStyle = "#3a2a1c"; ctx.lineWidth = Math.max(1.5, r * .12);
-      ctx.beginPath(); ctx.moveTo(x, base); ctx.quadraticCurveTo(x + sway, base - h * .5, x + sway, base - h * .72); ctx.stroke();
-      blob(x + sway, base - h * .78, r, P.c, P.ph);
-    } else {
-      blob(x + sway * .5, base - h * .5, r * .75, P.c, P.ph);
-    }
-    if (P.bloom && gr > .55) {
-      ctx.fillStyle = (P.ph > 3) ? "#ffeb00" : "#d38ae6";
-      for (let i = 0; i < 5; i++) { const a = P.ph + i * 1.26, rr = r * .6; ctx.beginPath(); ctx.arc(x + sway + Math.cos(a) * rr, base - h * (P.k === "hoog" || P.k === "laag" ? .78 : .5) + Math.sin(a) * rr * .7, 1.6 + depth, 0, 6.3); ctx.fill(); }
-    }
-  }
-  ctx.globalAlpha = 1;
-  // bestuivers
-  const bees = Math.floor(p * p * 60);
-  ctx.fillStyle = "rgba(255,235,0,.85)";
-  for (let i = 0; i < bees; i++) {
-    const bx = (i * 97.3 % W) + (still() ? 0 : Math.sin(t * (1 + i % 3) + i) * 30), by = ground - (i * 53.7 % (H * .45)) + (still() ? 0 : Math.cos(t * 1.3 + i) * 12);
-    ctx.beginPath(); ctx.arc(bx, by, 1.4, 0, 6.3); ctx.fill();
-  }
-  // aanplantlijn in 2027
-  if (year < 2028.2) { ctx.fillStyle = "rgba(255,255,255,.25)"; for (let i = 0; i < 60; i++) { ctx.beginPath(); ctx.arc((i + .5) / 60 * W, ground + 6 + (i % 3) * 5, 1.6, 0, 6.3); ctx.fill(); } }
-}
-function blob(x, y, r, c, ph) {
-  const g = ctx.createRadialGradient(x - r * .3, y - r * .35, r * .1, x, y, r);
-  g.addColorStop(0, c); g.addColorStop(1, shade(c));
-  ctx.fillStyle = g; ctx.beginPath();
-  for (let i = 0; i <= 12; i++) { const a = i / 12 * 6.283, rr = r * (.88 + .12 * Math.sin(a * 3 + ph)); ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * .82); }
-  ctx.fill();
-}
-const shade = (hex) => { const n = parseInt(hex.slice(1), 16); const f = (v) => Math.max(0, (v * .45) | 0); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
-
-// cijfers
-const yr = $("#year"), big = $("#yearBig");
-function stats() {
-  const p = Math.max(0, (year - 2027.8) / 12.2);
-  $("#sSoorten").textContent = nl(year < 2027.8 ? 0 : 30 + 120 * Math.min(1, p * 1.4));
-  $("#sOogst").textContent = nl(5000 * Math.pow(p, 2.1));
-  $("#sLeden").textContent = nl(year < 2027.5 ? 25 * (year - 2027) * 2 : 25 + 125 * Math.min(1, p * 1.2));
-  $("#sCo2").textContent = nl(40 * Math.pow(p, 1.6));
-  big.textContent = Math.floor(year);
-  yr.value = year;
-}
-let playing = false;
-function loop(now) {
-  if (playing) {
-    year += (target - year) * .025 + .012;
-    if (year >= target - .01) { year = target; playing = false; $("#play").textContent = "↺ Opnieuw"; }
-    stats();
-  }
-  draw(now);
-  if (!still() || playing) requestAnimationFrame(loop);
-}
-yr.addEventListener("input", () => { playing = false; year = +yr.value; stats(); if (still()) draw(performance.now()); });
-$("#play").addEventListener("click", () => { if (year >= 2039.9) year = 2027; playing = true; $("#play").textContent = "⏸ Groeit…"; if (still()) { year = 2040; playing = false; stats(); draw(0); } else requestAnimationFrame(loop); });
-fit();
-if (still()) { year = 2040; stats(); draw(0); }
-else { year = 2027; stats(); setTimeout(() => { playing = true; $("#play").textContent = "⏸ Groeit…"; }, 700); requestAnimationFrame(loop); }
-
 // ================= TOPBALK =================
 const top = $(".top");
 addEventListener("scroll", () => top.classList.toggle("scrolled", scrollY > 60), { passive: true });
@@ -143,7 +37,7 @@ const order = cells.slice().sort((a, b) => Math.hypot((a.n - 1) % COLS - 15, Mat
 const tiersEl = $("#tiers"), custom = $("#customAmt");
 TIERS.forEach((T) => {
   const b = document.createElement("button");
-  b.type = "button"; b.className = "tier"; b.setAttribute("role", "radio"); b.dataset.id = T.id;
+  b.type = "button"; b.className = "tier lg"; b.setAttribute("role", "radio"); b.dataset.id = T.id;
   b.innerHTML = `<span class="ic" aria-hidden="true">${T.ic}</span><span><h3>${T.t}${T.pop ? '<span class="tag">populair</span>' : ""}</h3><p>${T.d}</p></span><span class="amt">€ ${T.amt}</span>`;
   b.addEventListener("click", () => choose(T.amt));
   tiersEl.appendChild(b);

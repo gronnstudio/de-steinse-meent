@@ -38,43 +38,48 @@ window.GRONN_BACKBONE = {
 </head>
 <body>
 <a class="gb-overslaan" href="#main">Naar de inhoud</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lg-refract" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="n"/><feGaussianBlur in="n" stdDeviation="2" result="b"/><feDisplacementMap in="SourceGraphic" in2="b" scale="38" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <div class="grain" aria-hidden="true"></div>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <header class="top">
   <a class="mark" href="#top" aria-label="De Steinse Meent, naar boven"><span class="mark-dot"></span>De Steinse Meent</a>
   <div class="top-right">
-    <span class="mono pill-live"><span class="blink"></span>Crowdfunding start zomer 2027</span>
+    <span class="mono pill-live lg"><span class="blink"></span>Crowdfunding start zomer 2027</span>
     <a href="#muur" class="cta-mini">Plant mee</a>
   </div>
 </header>
 
 <main id="main">
 
-<section class="hero" id="top">
-  <canvas id="forest" role="img" aria-label="Getekend voedselbos dat groeit van een kaal veld in 2027 tot een volwassen bos in 2040"></canvas>
-  <div class="hero-copy">
-    <p class="mono eyebrow">Stichting De Steinse Meent · Stein, Zuid-Limburg</p>
-    <h1 class="title"><span class="t-line">Stein,</span> <span class="t-line year-big"><span id="yearBig">2040</span>.</span></h1>
-    <p class="hero-lead">Een gemeenschappelijk voedselbos waar je doorheen loopt, van eet en elkaar ontmoet. <b>Het groeit pas als wij het vandaag planten.</b></p>
-  </div>
-
-  <div class="time glass" role="group" aria-label="Tijdmachine">
-    <div class="time-head">
-      <span class="mono">Tijdmachine</span>
-      <button class="play" id="play" type="button">▶ Speel af</button>
+<section class="film" id="top" aria-label="Scrollfilm: het bos groeit van 2027 tot 2040">
+  <div class="film-stage">
+    <canvas id="forest3d" aria-hidden="true"></canvas>
+    <div class="film-fallback" aria-hidden="true"></div>
+    <div class="film-vignette" aria-hidden="true"></div>
+    <div class="film-copy">
+      <p class="mono eyebrow">Stichting De Steinse Meent · Stein, Zuid-Limburg</p>
+      <h1 class="title"><span class="t-line">Stein,</span> <span class="t-line year-big"><span id="yearBig">2027</span>.</span></h1>
+      <div class="captions" aria-live="polite">
+        <p class="cap" data-at="0"><span class="mono">2027</span>Een leeg veld aan de rand van Stein. Scroll, en kijk wat er gebeurt als we samen planten.</p>
+        <p class="cap" data-at="0.16"><span class="mono">november 2027</span>Honderden handen planten op één dag 2.500 bomen, struiken en kruiden.</p>
+        <p class="cap" data-at="0.38"><span class="mono">2030</span>De eerste echte oogst: bessen, bosaardbeien en de eerste appels.</p>
+        <p class="cap" data-at="0.62"><span class="mono">2035</span>Het kronendak sluit. Onder je voeten leeft de bodem weer.</p>
+        <p class="cap" data-at="0.86"><span class="mono">2040</span>Een bos van Stein. Open voor iedereen, gegroeid uit wat wij vandaag planten.</p>
+      </div>
     </div>
-    <input type="range" id="year" min="2027" max="2040" step="0.1" value="2027" aria-label="Kies een jaar">
-    <div class="ticks mono" aria-hidden="true"><span>2027</span><span>2030</span><span>2033</span><span>2036</span><span>2040</span></div>
-    <dl class="live">
-      <div><dt>Soorten</dt><dd id="sSoorten">0</dd></div>
-      <div><dt>Oogst / jaar</dt><dd><span id="sOogst">0</span> kg</dd></div>
-      <div><dt>Meentleden</dt><dd id="sLeden">0</dd></div>
-      <div><dt>CO₂ vastgelegd</dt><dd><span id="sCo2">0</span> t</dd></div>
-    </dl>
-    <p class="mono fine">Indicatieve schattingen voor ±0,75 ha.</p>
+    <div class="hud lg" role="group" aria-label="Het bos in cijfers">
+      <dl class="live">
+        <div><dt>Soorten</dt><dd id="sSoorten">0</dd></div>
+        <div><dt>Oogst / jaar</dt><dd><span id="sOogst">0</span> kg</dd></div>
+        <div><dt>Meentleden</dt><dd id="sLeden">0</dd></div>
+        <div><dt>CO₂ vastgelegd</dt><dd><span id="sCo2">0</span> t</dd></div>
+      </dl>
+      <p class="mono fine">Indicatieve schattingen · ±0,75 ha</p>
+    </div>
+    <div class="rail" aria-hidden="true"><i id="railFill"></i><span>2027</span><span>2030</span><span>2035</span><span>2040</span></div>
+    <p class="scroll-cue mono" id="scrollCue">scroll om het bos te laten groeien ↓</p>
   </div>
-  <a class="scroll-hint mono" href="#straks">scroll naar de toekomst ↓</a>
 </section>
 
 <div class="marquee" aria-hidden="true"><div class="marquee-track mono">
@@ -239,5 +244,6 @@ window.GRONN_BACKBONE = {
 </footer>
 
 <script src="app.js"></script>
+<script type="module" src="forest3d.js"></script>
 </body>
 </html>
