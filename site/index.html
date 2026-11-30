@@ -3,13 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>De Steinse Meent · gemeenschappelijk voedselbos in Stein</title>
 <meta name="description" content="De Steinse Meent: een publiek toegankelijk voedselbos in de gemeente Stein, waar natuur, lokaal voedsel, educatie en ontmoeting samenkomen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<header class="nav">
+<header class="nav" id="nav">
   <a class="logo" href="#top">De Steinse <b>Meent</b></a>
   <nav>
     <a href="#idee">Het idee</a>
@@ -21,34 +25,54 @@
   </nav>
 </header>
 
+<!-- HERO -->
 <section class="hero" id="top">
+  <div class="hero-img" style="--img:url(https://images.unsplash.com/photo-1758789886427-4ae129f2870f?auto=format&fit=crop&w=2200&q=70)"></div>
   <div class="hero-inner">
     <p class="kicker">Stichting De Steinse Meent · in oprichting</p>
-    <h1>Een voedselbos van en voor Stein</h1>
-    <p class="lead">Een gemeenschappelijke groene plek waar natuur, lokaal voedsel, educatie en ontmoeting samenkomen. <em>Wie bijdraagt, deelt mee.</em></p>
-    <div class="cta"><a href="#meedoen" class="btn">Word meentlid</a><a href="#ontwerp" class="btn ghost">Bekijk het plan</a></div>
+    <h1>Een voedselbos<br>van en voor <em>Stein</em>.</h1>
+    <div class="hero-foot">
+      <p class="lead">Een gemeenschappelijke groene plek waar natuur, lokaal voedsel, educatie en ontmoeting samenkomen.</p>
+      <div class="cta"><a href="#meedoen" class="btn">Word meentlid</a><a href="#ontwerp" class="btn ghost">Bekijk het plan ↓</a></div>
+    </div>
   </div>
-  <div class="stats">
-    <div><b>0,75</b><span>hectare (fase 1)</span></div>
-    <div><b>7</b><span>lagen eetbaar bos</span></div>
-    <div><b>±2.500</b><span>planten bij de start</span></div>
-    <div><b>2028</b><span>beoogde opening</span></div>
-  </div>
+  <div class="motto">Wie bijdraagt, deelt mee</div>
 </section>
 
+<div class="stats">
+  <div><b data-count="0.75">0,75</b><span>hectare in fase 1</span></div>
+  <div><b data-count="7">7</b><span>lagen eetbaar bos</span></div>
+  <div><b data-count="2500">2.500</b><span>planten bij de start</span></div>
+  <div><b>2028</b><span>beoogde opening</span></div>
+</div>
+
+<!-- 01 IDEE -->
 <section id="idee" class="wrap">
-  <h2>Wat is een meent?</h2>
-  <div class="cols3">
-    <article><h3>Vroeger</h3><p>Een meent was grond die een dorp samen gebruikte en beheerde, bijvoorbeeld om vee te weiden of hout te sprokkelen. Niemand was de eigenaar, iedereen was verantwoordelijk.</p></article>
-    <article><h3>Nu</h3><p>De Steinse Meent vertaalt dat idee naar een <b>voedselbos</b>: een eetbaar ecosysteem met bomen, struiken en kruiden, dat de gemeenschap samen aanlegt, beheert en oogst.</p></article>
-    <article><h3>Waarom</h3><p>Meer biodiversiteit, een klimaatbestendige leefomgeving, een buitenlokaal voor scholen en een plek waar buren elkaar ontmoeten. Later wordt het ook een plek voor zinvolle dagbesteding.</p></article>
+  <div class="chapter"><span>01 — Het idee</span><span class="muted">De meent</span></div>
+  <div class="split">
+    <div class="split-text reveal">
+      <h2>Grond van niemand, <br>zorg van iedereen.</h2>
+      <p class="big">Een <em>meent</em> was vroeger grond die een dorp samen gebruikte en beheerde. Niemand was de eigenaar, iedereen was verantwoordelijk.</p>
+      <p>De Steinse Meent brengt dat idee terug, als <b>voedselbos</b>: een eetbaar ecosysteem van bomen, struiken en kruiden dat de gemeenschap samen aanlegt, beheert en oogst. Het bos zorgt voor meer biodiversiteit en een klimaatbestendige leefomgeving. Het is een buitenlokaal voor scholen en een plek waar buren elkaar ontmoeten.</p>
+    </div>
+    <figure class="photo tall reveal" style="--img:url(https://images.unsplash.com/photo-1704290591568-658edb09fe6c?auto=format&fit=crop&w=1200&q=70)" role="img" aria-label="Mistig veld met bomen bij zonsopkomst"></figure>
   </div>
 </section>
 
-<section id="ontwerp" class="band">
+<!-- BEELDSTRIP -->
+<section class="strip" aria-label="Sfeerbeelden">
+  <figure class="photo" style="--img:url(https://images.unsplash.com/photo-1780027069438-24abd628e0ba?auto=format&fit=crop&w=900&q=70)" role="img" aria-label="Appelbloesem in de zon"><figcaption>Voorjaar · bloei</figcaption></figure>
+  <figure class="photo" style="--img:url(https://images.unsplash.com/photo-1758448183574-43f55daad9c3?auto=format&fit=crop&w=900&q=70)" role="img" aria-label="Wilde aardbei met bloem en vrucht"><figcaption>Zomer · bosaardbei</figcaption></figure>
+  <figure class="photo" style="--img:url(https://images.unsplash.com/photo-1788626046238-6725da6028ed?auto=format&fit=crop&w=900&q=70)" role="img" aria-label="Rijpende appels in avondlicht"><figcaption>Najaar · appels</figcaption></figure>
+  <figure class="photo" style="--img:url(https://images.unsplash.com/photo-1762147028504-0bdb9ae4e940?auto=format&fit=crop&w=900&q=70)" role="img" aria-label="Hand met een kom blauwe bessen"><figcaption>Oogst · bessen</figcaption></figure>
+</section>
+
+<!-- 02 ONTWERP -->
+<section id="ontwerp" class="band dark">
   <div class="wrap">
-    <h2>Zo ziet het bos eruit</h2>
-    <p class="sub">Klik op een zone op de kaart. <span class="muted">Principeschets: het definitieve ontwerp volgt na de locatiekeuze.</span></p>
+    <div class="chapter light"><span>02 — Het bos</span><span>Principeschets · 0,75 ha</span></div>
+    <h2 class="reveal">Zes zones, één levend geheel.</h2>
+    <p class="sub">Klik op een zone op de kaart. Het definitieve ontwerp volgt na de locatiekeuze.</p>
     <div class="map-grid">
       <svg viewBox="0 0 600 400" class="map" role="img" aria-label="Plattegrond voedselbos met zes zones">
         <rect x="0" y="0" width="600" height="400" rx="18" class="ground"/>
@@ -65,31 +89,38 @@
           <text x="45" y="205">D</text><text x="480" y="305">E</text><text x="480" y="105">F</text>
         </g>
       </svg>
-      <div class="zone-info" id="zoneInfo" aria-live="polite">
-        <p class="tag">Zone C</p>
-        <h3>Productief voedselbos</h3>
-        <p>Het hart van de meent: ongeveer 4.000 m² met zeven lagen, aangeplant in groepjes rond grote bomen.</p>
-      </div>
+      <div class="zone-info" id="zoneInfo" aria-live="polite"></div>
     </div>
   </div>
 </section>
 
+<!-- FULL BLEED QUOTE -->
+<section class="quote" style="--img:url(https://images.unsplash.com/photo-1781453641464-1bffa003c1bb?auto=format&fit=crop&w=2200&q=70)">
+  <blockquote class="reveal">Een voedselbos plant je niet voor jezelf.<br>Je plant het voor de buurt van over dertig jaar.</blockquote>
+</section>
+
+<!-- 03 LAGEN -->
 <section id="lagen" class="wrap">
-  <h2>De zeven lagen van een voedselbos</h2>
-  <p class="sub">Een voedselbos werkt als een natuurlijk bos: elke laag vangt licht en ruimte die de andere laten liggen. Kies een laag.</p>
+  <div class="chapter"><span>03 — Zeven lagen</span><span class="muted">Hoe een voedselbos werkt</span></div>
+  <h2 class="reveal">Van kroon tot wortel.</h2>
+  <p class="sub">Een voedselbos werkt als een natuurlijk bos: elke laag vangt het licht en gebruikt de ruimte die de andere lagen laten liggen. Kies een laag.</p>
   <div class="layers">
     <div class="layer-buttons" id="layerButtons"></div>
     <div class="layer-card" id="layerCard"></div>
   </div>
 </section>
 
+<!-- 04 MEEDOEN / REGELS -->
 <section class="band">
   <div class="wrap">
-    <h2>Wie mag wat?</h2>
-    <div class="cols3">
-      <article class="card"><h3>Iedereen</h3><p>Wandelen, verblijven en kijken, elke dag van zonsopkomst tot zonsondergang. <b>Proeven mag</b>: een handje voor jezelf.</p></article>
-      <article class="card accent"><h3>Meentleden</h3><p>Help minstens vier dagen per jaar mee en oogst op de oogstdagen (juni–oktober) voor je eigen huishouden.</p></article>
-      <article class="card"><h3>Scholen en groepen</h3><p>Buitenlessen op afspraak: zaaien, bloei, oogst en bodemleven. Een buitenlokaal om de hoek.</p></article>
+    <div class="chapter"><span>04 — Samen</span><span class="muted">Wie mag wat</span></div>
+    <div class="people">
+      <figure class="photo reveal" style="--img:url(https://images.unsplash.com/photo-1788538812809-f22af3a6993a?auto=format&fit=crop&w=1400&q=70)" role="img" aria-label="Vrijwilligers aan het werk in een gemeenschapstuin"></figure>
+      <div class="people-cards">
+        <article class="card"><span class="num">I</span><h3>Iedereen</h3><p>Wandelen, verblijven en kijken, elke dag van zonsopkomst tot zonsondergang. <b>Proeven mag</b>: een handje voor jezelf.</p></article>
+        <article class="card accent"><span class="num">II</span><h3>Meentleden</h3><p>Help minstens vier dagen per jaar mee en oogst op de oogstdagen (juni–oktober) voor je eigen huishouden.</p></article>
+        <article class="card"><span class="num">III</span><h3>Scholen en groepen</h3><p>Buitenlessen op afspraak: zaaien, bloei, oogst en bodemleven. Een buitenlokaal om de hoek.</p></article>
+      </div>
     </div>
     <ol class="rules">
       <li>Blijf op de paden, het bos is nog jong</li><li>Plukken voor thuis alleen op oogstdagen</li><li>Honden aan de lijn</li><li>Geen vuur, geen afval</li><li>Iets kapot? Meld het via de QR-code</li>
@@ -97,18 +128,24 @@
   </div>
 </section>
 
+<!-- 05 TIJDLIJN -->
 <section id="tijdlijn" class="wrap">
-  <h2>Van idee naar bos</h2>
+  <div class="chapter"><span>05 — Planning</span><span class="muted">2026 → 2028</span></div>
+  <h2 class="reveal">Van idee naar bos.</h2>
   <p class="sub">Schuif door de tijd.</p>
   <input type="range" id="timeSlider" min="0" max="5" value="0" aria-label="Fase kiezen">
   <div class="timeline" id="timeline"></div>
   <div class="phase-card" id="phaseCard"></div>
 </section>
 
+<!-- 06 BEGROTING -->
 <section id="begroting" class="band">
   <div class="wrap">
-    <h2>Wat kost het?</h2>
-    <p class="sub">Startinvestering fase 1: <b>€ 28.000</b> (exclusief grond). Ga met je muis over de balk.</p>
+    <div class="chapter"><span>06 — Begroting</span><span class="muted">Fase 1, exclusief grond</span></div>
+    <div class="budget-head">
+      <h2 class="reveal">€ 28.000 <br><span class="muted thin">om een bos te beginnen.</span></h2>
+      <p class="sub">Ruim een derde gaat direct de grond in, als bomen, struiken en kruiden. Ga met je muis over de balk.</p>
+    </div>
     <div class="budget-bar" id="budgetBar"></div>
     <div class="budget-legend" id="budgetLegend"></div>
     <div class="cols3 money">
@@ -119,33 +156,44 @@
   </div>
 </section>
 
-<section id="meedoen" class="wrap join">
-  <div>
-    <h2>Doe mee</h2>
-    <p>De Steinse Meent ontstaat alleen als we het samen doen. We zoeken:</p>
-    <ul class="checks">
-      <li>Meentleden die willen helpen planten, snoeien en oogsten</li>
-      <li>Bestuursleden en kernteamleden</li>
-      <li>Scholen die een buitenlokaal willen</li>
-      <li>Grondeigenaren met 0,5–1 ha in of rond Stein</li>
-      <li>Sponsoren en partners</li>
-    </ul>
+<!-- 07 MEEDOEN -->
+<section id="meedoen" class="join-wrap" style="--img:url(https://images.unsplash.com/photo-1590682680695-43b964a3ae17?auto=format&fit=crop&w=2000&q=70)">
+  <div class="wrap join">
+    <div>
+      <div class="chapter light"><span>07 — Doe mee</span></div>
+      <h2>Plant mee.</h2>
+      <p class="big">De Steinse Meent ontstaat alleen als we het samen doen. We zoeken:</p>
+      <ul class="checks">
+        <li>Meentleden die willen helpen planten, snoeien en oogsten</li>
+        <li>Bestuursleden en kernteamleden</li>
+        <li>Scholen die een buitenlokaal willen</li>
+        <li>Grondeigenaren met 0,5–1 ha in of rond Stein</li>
+        <li>Sponsoren en partners</li>
+      </ul>
+    </div>
+    <form class="form" id="joinForm">
+      <h3>Aanmelden</h3>
+      <label>Naam<input name="naam" required></label>
+      <label>E-mail<input name="email" type="email" required></label>
+      <label>Ik wil…
+        <select name="rol"><option>meentlid worden</option><option>in het kernteam of bestuur</option><option>als school meedoen</option><option>grond aanbieden</option><option>sponsoren</option><option>op de hoogte blijven</option></select>
+      </label>
+      <button class="btn" type="submit">Aanmelden</button>
+      <p class="muted small" id="formMsg">Dit formulier is een voorbeeld en verstuurt nog niets.</p>
+    </form>
   </div>
-  <form class="form" id="joinForm">
-    <label>Naam<input name="naam" required></label>
-    <label>E-mail<input name="email" type="email" required></label>
-    <label>Ik wil…
-      <select name="rol"><option>meentlid worden</option><option>in het kernteam of bestuur</option><option>als school meedoen</option><option>grond aanbieden</option><option>sponsoren</option><option>op de hoogte blijven</option></select>
-    </label>
-    <button class="btn" type="submit">Aanmelden</button>
-    <p class="muted small" id="formMsg">Dit formulier is een voorbeeld en verstuurt nog niets.</p>
-  </form>
 </section>
 
 <footer class="foot">
-  <div class="wrap">
-    <p><b>Stichting De Steinse Meent</b> (in oprichting) · Stein, Zuid-Limburg</p>
-    <p class="muted">Initiatief van Nick Peters · ontwerp GRØNN Studio · Designing Living Ecosystems</p>
+  <div class="wrap foot-grid">
+    <div>
+      <p class="foot-logo">De Steinse <b>Meent</b></p>
+      <p class="muted">Stichting De Steinse Meent (in oprichting)<br>Stein, Zuid-Limburg</p>
+    </div>
+    <div>
+      <p class="muted">Initiatief van Nick Peters<br>Ontwerp GRØNN Studio · Designing Living Ecosystems</p>
+      <p class="credits">Sfeerbeelden: Unsplash. Het zijn illustraties, geen foto's van de locatie.</p>
+    </div>
   </div>
 </footer>
 

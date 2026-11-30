@@ -103,6 +103,13 @@ budget.forEach(([n, v, c], i) => {
 });
 const t = document.createElement("div"); t.innerHTML = `<span><b>Totaal</b> (${Math.round(budget[0][1] / total * 100)}% gaat naar planten)</span><b>${eur(total)}</b>`; leg.appendChild(t);
 
+// ---------- Nav + reveal ----------
+const nav = document.getElementById("nav");
+const onScroll = () => nav.classList.toggle("scrolled", scrollY > innerHeight * 0.6);
+addEventListener("scroll", onScroll, { passive: true }); onScroll();
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .15 });
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
 // ---------- Form (placeholder) ----------
 document.getElementById("joinForm").onsubmit = e => {
   e.preventDefault();
