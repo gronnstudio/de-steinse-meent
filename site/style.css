@@ -244,3 +244,12 @@ html.gb-contrast .grain,html.gb-contrast .aurora{display:none}
 .impact b{font-size:clamp(2.2rem,4.6vw,4.2rem)}
 .impact-grid{gap:32px}
 .hero > *,.fund > *,.join > *{min-width:0}
+
+/* hero: strakke uitlijning, één basislijn */
+.gb-flap-links{display:none!important}
+.hero{grid-template-columns:minmax(0,1fr) 380px;align-items:end;column-gap:clamp(32px,5vw,80px);padding:110px var(--gut) 130px;max-width:1440px;margin:0 auto}
+.hero-copy{display:flex;flex-direction:column;justify-content:flex-end}
+.title{font-size:clamp(3.4rem,9.5vw,9.5rem);line-height:.88}
+.hero-lead{margin:28px 0 0;max-width:40ch}
+.time{width:100%;margin:0}
+@media(max-width:900px){.hero{grid-template-columns:1fr;row-gap:32px}}
