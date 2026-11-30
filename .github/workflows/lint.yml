@@ -20,8 +20,12 @@ jobs:
         run: npx --yes html-validate@9 "site/**/*.html"
       - name: CSS
         if: always()
-        run: npm install --no-save --no-audit --no-fund stylelint@16 stylelint-config-standard@38 && npx stylelint "site/*.css" -f unix | tee /tmp/sl.txt | awk -F: 'NF>=4 {msg=$0; sub(/^[^:]*:[^:]*:[^:]*: */, "", msg); printf "::error file=%s,line=%s,col=%s::%s
-", $1, $2, $3, msg}'; test ! -s /tmp/sl.txt || exit 1
+        run: |
+          npm install --no-save --no-audit --no-fund stylelint@16 stylelint-config-standard@38
+          npx stylelint "site/*.css" -f unix > sl.txt || true
+          cat sl.txt
+          awk -F: 'NF>=4 { m=$0; sub(/^[^:]*:[^:]*:[^:]*: */, "", m); printf "::error file=%s,line=%s,col=%s::%s\n", $1, $2, $3, m }' sl.txt
+          if grep -q ':[0-9]*:[0-9]*:' sl.txt; then exit 1; fi
       - name: JavaScript (syntax)
         if: always()
         run: node --check site/app.js && node --check site/backbone/backbone.js
