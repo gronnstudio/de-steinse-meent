@@ -20,7 +20,7 @@ Let op: bij openbaar maken worden ook **alle eerdere commits** zichtbaar. Staat 
    - Website: `https://gronnstudio.github.io/de-steinse-meent/` (of later een eigen domein)
    - Topics: `voedselbos` `food-forest` `stein` `limburg` `commons` `biodiversiteit` `permacultuur` `leader` `community`
 2. **Settings → General → Danger Zone → Change visibility → Public**
-3. **Settings → Pages:** Source *GitHub Actions*. De workflow `.github/workflows/pages.yml` publiceert dan automatisch de map `site/` bij elke wijziging.
+3. De website draait op Vercel (project `de-steinse-meent`, team GRØNN Studio). Zet daar bij Settings → Deployment Protection de Vercel Authentication uit om hem openbaar te maken.
 4. **Settings → General → Features:** Issues aan, Discussions eventueel aan, Wiki uit.
 
 ## Na het openbaar maken

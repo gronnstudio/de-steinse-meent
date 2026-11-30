@@ -39,7 +39,7 @@ Een *meent* was vroeger grond die een dorp samen gebruikte en beheerde. De Stein
 We zoeken meentleden (vrijwilligers), bestuursleden, scholen, grondeigenaren en partners. Zie [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Website bekijken
-Open `site/index.html` in je browser. Zodra de repository openbaar is, publiceert GitHub Pages de site automatisch (zie [docs/openbaar-maken.md](docs/openbaar-maken.md)).
+Open `site/index.html` in je browser. De site staat op Vercel en wordt bij elke push naar `main` opnieuw gebouwd. Elke push wordt ook gecontroleerd door de lint-workflow (HTML, CSS, JavaScript).
 
 ## Licentie
 - Teksten, documenten en ontwerpen: [CC BY-SA 4.0](LICENSE-DOCS.md)
