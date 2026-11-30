@@ -1,5 +1,6 @@
 // De Steinse Meent · 3D-scrollfilm: het bos groeit van 2027 tot 2040 terwijl je scrolt.
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+import * as THREE from "three";
+import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
 
 const film = document.querySelector(".film");
 const cv = document.getElementById("forest3d");
@@ -24,6 +25,14 @@ if (renderer) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
+
+  // echte texturen (CC0, Poly Haven): grond, pad, schors, hout en steen
+  const laad = new THREE.TextureLoader();
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  const tex = (naam, rx = 1, ry = rx) => {
+    const zet = (t, srgb) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = Math.min(8, maxAniso); if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+    return { map: zet(laad.load(`textuur/${naam}.jpg`), true), normalMap: zet(laad.load(`textuur/${naam}-n.jpg`), false) };
+  };
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 85);
 
   // ---------- lucht ----------
@@ -34,6 +43,14 @@ if (renderer) {
     fragmentShader: "uniform vec3 top; uniform vec3 mid; uniform vec3 bot; varying vec3 vP; void main(){ float h = vP.y; vec3 c = mix(bot, mid, smoothstep(-0.05, 0.12, h)); c = mix(c, top, smoothstep(0.12, 0.65, h)); gl_FragColor = vec4(c,1.0); }",
   }));
   scene.add(sky);
+  // echte lucht en licht uit een HDRI-foto (Kloofendal, Poly Haven, CC0)
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  new RGBELoader().load("textuur/lucht.hdr", (hdr) => {
+    hdr.mapping = THREE.EquirectangularReflectionMapping;
+    scene.background = hdr;
+    scene.environment = pmrem.fromEquirectangular(hdr).texture;
+    sky.visible = false;
+  });
   scene.fog = new THREE.FogExp2(0x1a2a22, 0.045);
 
   // ---------- licht ----------
@@ -85,21 +102,22 @@ if (renderer) {
   const inWeide = (x, z) => WEIDES.some((W) => Math.hypot(x - W.x, z - W.z) < W.r);
   for (let i = 0; i < gp.count; i++) gp.setY(i, hill(gp.getX(i), gp.getZ(i)));
   groundGeo.computeVertexNormals();
-  const groundMat = new THREE.MeshStandardMaterial({ color: 0x3b4a2a, roughness: 1 });
+  const groundMat = new THREE.MeshStandardMaterial({ ...tex("gras", 70, 85), roughness: 1, normalScale: new THREE.Vector2(0.8, 0.8) });
   const ground = new THREE.Mesh(groundGeo, groundMat);
   ground.receiveShadow = true;
   scene.add(ground);
 
   // snipperpad als lint dat het reliëf volgt
   {
-    const pos = [], idx = [];
+    const pos = [], idx = [], uv = [];
     PAD.forEach((pt, i) => {
+      uv.push(0, i * 0.15, 1, i * 0.15);
       const tg = pathCurve.getTangentAt(i / (PAD.length - 1)), w = 0.8 + 0.12 * Math.sin(i * 0.37);
       for (const sd of [-1, 1]) { const x = pt.x - tg.z * sd * w, z = pt.z + tg.x * sd * w; pos.push(x, hill(x, z) + 0.04, z); }
       if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); }
     });
-    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-    const padMesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x9a7a52, roughness: 1, side: THREE.DoubleSide }));
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+    const padMesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ ...tex("pad"), color: 0xd8c8b0, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }));
     padMesh.receiveShadow = true; scene.add(padMesh);
   }
 
@@ -140,7 +158,7 @@ if (renderer) {
   } });
 
   // ---------- gras (instanced) ----------
-  const bladeGeo = new THREE.ConeGeometry(0.035, 0.32, 3, 1);
+  const bladeGeo = new THREE.ConeGeometry(0.022, 0.36, 3, 1);
   bladeGeo.translate(0, 0.16, 0);
   const grassMat = new THREE.MeshStandardMaterial({ color: 0x6f8f3c, side: THREE.DoubleSide, roughness: 0.9 });
   const GRASS = Math.round(26000 * veel);
@@ -155,6 +173,7 @@ if (renderer) {
     if (inPoel(x, z, -0.6) || nearPath(x, z) < 0.85) { x = 60; z = 60; }
     grassData.push({ x, z, y: hill(x, z), r: rnd() * 6.28, k: 0.6 + rnd() * 0.9, lean: (rnd() - 0.5) * 0.5 });
   }
+  { const c = new THREE.Color(); for (let i = 0; i < GRASS; i++) { c.setHSL(0.2 + rnd() * 0.08, 0.25 + rnd() * 0.2, 0.62 + rnd() * 0.3); grass.setColorAt(i, c); } }
   scene.add(grass);
 
   // ---------- bloemenweides (instanced) ----------
@@ -226,8 +245,8 @@ if (renderer) {
   })();
   const trunkGeo = new THREE.CylinderGeometry(0.06, 0.13, 1, 8);
   trunkGeo.translate(0, 0.5, 0);
-  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a3626, roughness: 0.95 });
-  const leafMats = [0x2f6b3a, 0x3e7d3f, 0x4f8f45, 0x5f9c4a, 0x6aa84f, 0x7db35a].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.75 }));
+  const trunkMat = new THREE.MeshStandardMaterial({ ...tex("schors", 1, 3), color: 0xb8a898, roughness: 0.95 });
+  const leafMats = [0x1f4a26, 0x2a5a2c, 0x335f2e, 0x3d6a33, 0x4a7a3a, 0x568640].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9 }));
   const fruitMats = [new THREE.MeshStandardMaterial({ color: 0xd9343a, roughness: 0.4 }), new THREE.MeshStandardMaterial({ color: 0xffd23a, roughness: 0.45 }), new THREE.MeshStandardMaterial({ color: 0x8a2aa8, roughness: 0.4 })];
   const blossomMat = new THREE.MeshStandardMaterial({ color: 0xfff1f6, emissive: 0x553344, roughness: 0.6 });
   const fruitGeo = new THREE.SphereGeometry(0.07, 10, 8);
@@ -262,6 +281,7 @@ if (renderer) {
       const lm = leafMats[(K.k === "hoog" ? 0 : K.k === "laag" ? 2 : 3) + Math.floor(rnd() * 3)];
       const cy = K.trunk ? H * 0.68 : H * 0.45;
       const lobes = K.k === "kruid" ? 1 : K.k === "struik" ? 3 : 5;
+      const lobjes = [];
       for (let i = 0; i < lobes; i++) {
         const b = new THREE.Mesh(blobGeo, lm);
         const a = (i / lobes) * 6.28 + rnd(), off = i === 0 ? 0 : R * 0.45;
@@ -270,6 +290,7 @@ if (renderer) {
         b.scale.set(k, k * 0.9, k);
         b.castShadow = K.k !== "kruid"; b.receiveShadow = true;
         g.add(b);
+        if (K.k !== "kruid") { b.scale.multiplyScalar(0.84); lobjes.push({ c: b.position.clone(), r: k }); }
       }
       const extras = [];
       if (K.fruit) {
@@ -285,9 +306,50 @@ if (renderer) {
       const start = K.start + rnd() * 0.06;
       g.scale.setScalar(0.001);
       scene.add(g);
-      plants.push({ g, K, x, z, start, mat: K.mat * (0.85 + rnd() * 0.3), extras, sway: rnd() * 6.28 });
+      plants.push({ g, K, x, z, start, mat: K.mat * (0.85 + rnd() * 0.3), extras, sway: rnd() * 6.28, lobjes, tint: rnd() });
       placed++;
     }
+  }
+
+  // ---------- bladeren: losse bladkaarten rond elke kroon ----------
+  const bladDoek = document.createElement("canvas"); bladDoek.width = bladDoek.height = 256;
+  {
+    const c = bladDoek.getContext("2d");
+    const blad = (x, y, l, b, hoek, kleur) => {
+      c.save(); c.translate(x, y); c.rotate(hoek);
+      c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(b, -l * 0.3, b, -l * 0.75, 0, -l); c.bezierCurveTo(-b, -l * 0.75, -b, -l * 0.3, 0, 0);
+      const gr = c.createLinearGradient(-b, 0, b, 0); gr.addColorStop(0, kleur[0]); gr.addColorStop(1, kleur[1]); c.fillStyle = gr; c.fill();
+      c.strokeStyle = "rgba(220,240,190,.35)"; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -l * 0.95); c.stroke();
+      c.restore();
+    };
+    const tinten = [["#2f5a24", "#4f7f36"], ["#3a6a2a", "#6a9a45"], ["#28501f", "#46743a"], ["#4a7a30", "#7aa850"]];
+    for (let i = 0; i < 26; i++) { const a = rnd() * 6.28, d = 20 + rnd() * 80; blad(128 + Math.cos(a) * d * 0.6, 128 + Math.sin(a) * d * 0.6 + 30, 50 + rnd() * 40, 14 + rnd() * 10, a + Math.PI / 2 + (rnd() - 0.5), tinten[i % 4]); }
+  }
+  const bladTex = new THREE.CanvasTexture(bladDoek); bladTex.colorSpace = THREE.SRGBColorSpace; bladTex.anisotropy = Math.min(8, maxAniso);
+  const bladMat = new THREE.MeshStandardMaterial({ map: bladTex, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.75 });
+  const bladGeo = new THREE.PlaneGeometry(1, 1);
+  const kaarten = []; // { P, m (lokaal) }
+  const kq = new THREE.Quaternion(), ke = new THREE.Euler(), kv = new THREE.Vector3(), ks = new THREE.Vector3(), kd = new THREE.Vector3();
+  for (const P of plants) {
+    const per = P.K.k === "hoog" ? 34 : P.K.k === "laag" ? 20 : 12, maat = P.K.k === "hoog" ? 1.1 : P.K.k === "laag" ? 0.75 : 0.5;
+    for (const L of P.lobjes) for (let i = 0; i < Math.round(per * veel + 4); i++) {
+      kd.set(rnd() - 0.5, rnd() - 0.35, rnd() - 0.5).normalize();
+      kv.copy(L.c).addScaledVector(kd, L.r * (0.7 + rnd() * 0.32));
+      ke.set(rnd() * 6.28, rnd() * 6.28, rnd() * 6.28); kq.setFromEuler(ke);
+      const sc = maat * (0.7 + rnd() * 0.6); ks.set(sc, sc, sc);
+      kaarten.push({ P, m: new THREE.Matrix4().compose(kv, kq, ks) });
+    }
+  }
+  const bladeren = new THREE.InstancedMesh(bladGeo, bladMat, kaarten.length);
+  bladeren.frustumCulled = false; bladeren.receiveShadow = true;
+  const kc = new THREE.Color();
+  kaarten.forEach((k, i) => { kc.setHSL(0.24 + (k.P.tint - 0.5) * 0.06, 0.35 + k.P.tint * 0.2, 0.55 + (rnd() - 0.5) * 0.18); bladeren.setColorAt(i, kc); });
+  scene.add(bladeren);
+  const km = new THREE.Matrix4();
+  function bladerenOp() {
+    for (const P of plants) P.g.updateMatrix();
+    kaarten.forEach((k, i) => bladeren.setMatrixAt(i, km.multiplyMatrices(k.P.g.matrix, k.m)));
+    bladeren.instanceMatrix.needsUpdate = true;
   }
 
   // ---------- bijen en vuurvliegjes ----------
@@ -303,7 +365,7 @@ if (renderer) {
 
   // ---------- bouwwerken uit het plan ----------
   const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o });
-  const hout = M(0x8a6a48), houtDonker = M(0x5a4430), dakGroen = M(0x5f7f3a), steen = M(0xc2ad8e), podium = M(0xb5553a), raam = M(0x1e2a2a, { roughness: 0.2, metalness: 0.3 });
+  const hout = M(0xffffff, tex("hout", 2)), houtDonker = M(0x9a8a7a, tex("hout", 2)), dakGroen = M(0x6a8a4a, tex("gras", 3)), steen = M(0xe8dccb, tex("steen", 12, 2)), podium = M(0xb5553a), raam = M(0x1e2a2a, { roughness: 0.2, metalness: 0.3 });
   const glas = M(0xcfe6f0, { roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false });
   const blok = (w, h, d, mat, x = 0, y = 0, z = 0, g) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y + h / 2, z); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
   const stam = (len, r, mat, x, y, z, ry, g) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), mat); m.rotation.set(0, ry, Math.PI / 2); m.position.set(x, y + r, z); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
@@ -362,8 +424,8 @@ if (renderer) {
   // Een eenvoudige figuur die over het pad loopt; jij volgt over zijn schouder.
   const loper = new THREE.Group();
   const huid = new THREE.MeshStandardMaterial({ color: 0xd9a77f, roughness: 0.8 });
-  const shirt = new THREE.MeshStandardMaterial({ color: 0x6e1e82, roughness: 0.85 });
-  const broek = new THREE.MeshStandardMaterial({ color: 0x3a4a3a, roughness: 0.9 });
+  const shirt = new THREE.MeshStandardMaterial({ color: 0x3e4f3a, roughness: 0.9 });
+  const broek = new THREE.MeshStandardMaterial({ color: 0x3a4660, roughness: 0.9 });
   const schoen = new THREE.MeshStandardMaterial({ color: 0x3a2a1e, roughness: 0.9 });
   const ledemaat = (r1, r2, len, mat) => { const g = new THREE.CapsuleGeometry((r1 + r2) / 2, len, 4, 8); g.translate(0, -len / 2 - (r1 + r2) / 2, 0); const m = new THREE.Mesh(g, mat); m.castShadow = true; return m; };
   const romp = new THREE.Mesh(new THREE.CapsuleGeometry(0.19, 0.42, 4, 10), shirt); romp.position.y = 1.18; romp.scale.z = 0.72; romp.castShadow = true;
@@ -438,7 +500,8 @@ if (renderer) {
   function palette(p) {
     const dark = html.classList.contains("gb-donker");
     const K = dark ? keys : keysLight;
-    hemi.intensity = dark ? 0.9 : 1.4;
+    hemi.intensity = dark ? 0.5 : 0.6;
+    scene.environmentIntensity = dark ? 0.35 : 0.9; scene.backgroundIntensity = dark ? 0.25 : 1;
     let a = K[0], b = K[1];
     if (p > K[1].p) { a = K[1]; b = K[2]; }
     const t = smooth((p - a.p) / (b.p - a.p));
@@ -448,10 +511,10 @@ if (renderer) {
     scene.fog.color.copy(a.fog).lerp(b.fog, t);
     sun.intensity = a.sun + (b.sun - a.sun) * t;
     renderer.toneMappingExposure = a.exp + (b.exp - a.exp) * t;
-    groundMat.color.copy(a.ground).lerp(b.ground, t);
+    groundMat.color.setRGB(0.78, 0.95, 0.62);
     const sa = -0.15 + p * 1.1; // zon komt op en zakt naar gouden uur
     sun.position.set(-16 * Math.cos(sa), 4 + 10 * Math.sin(Math.min(sa, 1.2)), -20);
-    scene.fog.density = (dark ? 0.05 : 0.032) - p * 0.015;
+    scene.fog.density = (dark ? 0.04 : 0.02) - p * 0.008;
   }
 
   // ---------- UI ----------
@@ -572,6 +635,7 @@ if (renderer) {
     }
     grass.instanceMatrix.needsUpdate = true;
     bloemenOp(p, t, true);
+    bladerenOp();
     }
     const rg = 0.3 + smooth((p - 0.05) / 0.4) * 0.8;
     for (let i = 0; i < RIET; i++) {
