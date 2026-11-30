@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="nl">
 <head>
 <meta charset="utf-8">
@@ -59,7 +59,7 @@ window.GRONN_BACKBONE = {
     <p class="hero-lead">Een gemeenschappelijk voedselbos waar je doorheen loopt, van eet en elkaar ontmoet. <b>Het groeit pas als wij het vandaag planten.</b></p>
   </div>
 
-  <div class="time glass" aria-label="Tijdmachine">
+  <div class="time glass" role="group" aria-label="Tijdmachine">
     <div class="time-head">
       <span class="mono">Tijdmachine</span>
       <button class="play" id="play" type="button">▶ Speel af</button>
@@ -147,7 +147,7 @@ window.GRONN_BACKBONE = {
           <span class="seal" aria-hidden="true">DSM<br>2027</span>
         </div>
         <h3 id="dTitle">Een fruitboom</h3>
-        <p class="deed-name">op naam van <input id="dName" placeholder="jouw naam" maxlength="32" aria-label="Naam op de boomakte"></p>
+        <p class="deed-name">op naam van <input type="text" id="dName" placeholder="jouw naam" maxlength="32" aria-label="Naam op de boomakte"></p>
         <dl class="deed-facts">
           <div><dt>Soort</dt><dd id="dSoort">Hoogstam appel</dd></div>
           <div><dt>Plek</dt><dd id="dPlek">Zone C · tegel 137</dd></div>
@@ -217,7 +217,7 @@ window.GRONN_BACKBONE = {
     </ul>
   </div>
   <form class="form glass" id="joinForm">
-    <label>Naam<input name="naam" required autocomplete="name"></label>
+    <label>Naam<input type="text" name="naam" required autocomplete="name"></label>
     <label>E-mail<input name="email" type="email" required autocomplete="email"></label>
     <label>Ik wil
       <select name="rol" id="rolSel"><option>een tegel claimen bij de lancering</option><option>meentlid worden</option><option>in het kernteam of bestuur</option><option>als school of zorgpartner meedoen</option><option>grond aanbieden</option><option>sponsoren als bedrijf</option></select>
