@@ -17,7 +17,7 @@ Let op: bij openbaar maken worden ook **alle eerdere commits** zichtbaar. Staat 
 ## Op GitHub instellen
 1. **About** (tandwiel rechtsboven op de repopagina):
    - Description: `Gemeenschappelijk voedselbos in de gemeente Stein (Zuid-Limburg): natuur, lokaal voedsel, educatie en ontmoeting.`
-   - Website: `https://de-steinse-meent-gronn.vercel.app` (of later een eigen domein)
+   - Website: `https://de-steinse-meent-six.vercel.app` (of later een eigen domein)
    - Topics: `voedselbos` `food-forest` `stein` `limburg` `commons` `biodiversiteit` `permacultuur` `leader` `community`
 2. **Settings → General → Danger Zone → Change visibility → Public**
 3. De website draait op Vercel (project `de-steinse-meent`, team GRØNN Studio). Zet daar bij Settings → Deployment Protection de Vercel Authentication uit om hem openbaar te maken.

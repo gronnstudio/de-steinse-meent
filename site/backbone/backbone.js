@@ -25,7 +25,7 @@
     { id: "studio", naam: "GRØNN Studio", sub: T("Vijvers en tuinen", "Ponds and gardens"), href: "https://gronn.studio" },
     { id: "atlas", naam: "GRØNN Earth", sub: T("De tuinencyclopedie", "The garden encyclopedia"), href: "https://gronn-atlas.vercel.app", kort: "Earth", ico: "boek" },
     { id: "outdoor", naam: "GRØNN Outdoor", sub: T("Dichter bij de natuur", "Closer to nature"), href: "https://gronn-outdoor.vercel.app", kort: "Outdoor", ico: "tas" },
-    { id: "meent", naam: "De Steinse Meent", sub: T("Voedselbos in Stein", "Food forest in Stein"), href: "https://de-steinse-meent-gronn.vercel.app", kort: "Meent", ico: "plant" },
+    { id: "meent", naam: "De Steinse Meent", sub: T("Voedselbos in Stein", "Food forest in Stein"), href: "https://de-steinse-meent-six.vercel.app", kort: "Meent", ico: "plant" },
   ];
 
   // ── Weergave: meteen, vóór de eerste verf ────────────────────────────
