@@ -24,11 +24,11 @@ if (renderer) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 85);
 
   // ---------- lucht ----------
   const skyU = { top: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, bot: { value: new THREE.Color() } };
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(90, 32, 16), new THREE.ShaderMaterial({
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(78, 32, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, uniforms: skyU,
     vertexShader: "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
     fragmentShader: "uniform vec3 top; uniform vec3 mid; uniform vec3 bot; varying vec3 vP; void main(){ float h = vP.y; vec3 c = mix(bot, mid, smoothstep(-0.05, 0.12, h)); c = mix(c, top, smoothstep(0.12, 0.65, h)); gl_FragColor = vec4(c,1.0); }",
@@ -47,15 +47,39 @@ if (renderer) {
   sun.shadow.bias = -0.0004;
   scene.add(sun, sun.target);
 
+  // ---------- pad, poelen en weides ----------
+  // Een lange wandeling: zo'n 120 meter snipperpad, met water en bloemen links en rechts.
+  const pathPts = [[0, 44], [-2.5, 34], [2, 24], [-1.6, 14], [2.4, 4], [-1, -6], [3, -16], [-2, -26], [1.5, -36], [-2.4, -46], [1, -56], [0, -64], [0.5, -70]].map(([x, z]) => new THREE.Vector3(x, 0, z));
+  const pathCurve = new THREE.CatmullRomCurve3(pathPts);
+  const PAD = pathCurve.getSpacedPoints(400);
+  const nearPath = (x, z) => { let d = 1e9; for (let i = 0; i < PAD.length; i += 2) { const p = PAD[i]; const dd = (p.x - x) ** 2 + (p.z - z) ** 2; if (dd < d) d = dd; } return Math.sqrt(d); };
+  const langs = (u, side, off) => { const pt = pathCurve.getPointAt(u), tg = pathCurve.getTangentAt(u); return { x: pt.x - tg.z * side * off, z: pt.z + tg.x * side * off }; };
+  // plekken uit het plan (zones A, B en E): entree met zitcirkel, leercentrum, amfitheater, doe-ruimte met kas
+  const PLEKKEN = [
+    { naam: "entree", u: 0.025, side: 1, off: 5, r: 4.5, at: 0.05 },
+    { naam: "leercentrum", u: 0.2, side: -1, off: 9.5, r: 7.5, at: 0.1 },
+    { naam: "amfitheater", u: 0.45, side: 1, off: 11, r: 7.5, at: 0.18 },
+    { naam: "kas", u: 0.72, side: -1, off: 10, r: 8, at: 0.14 },
+  ].map((P) => ({ ...P, ...langs(P.u, P.side, P.off) }));
+  // een plek en de strook tussen plek en pad blijven open, zodat je hem vanaf het pad ziet
+  const inPlek = (x, z, m = 0) => PLEKKEN.some((P) => {
+    if (Math.hypot(x - P.x, z - P.z) < P.r + m) return true;
+    const pt = pathCurve.getPointAt(P.u), dx = pt.x - P.x, dz = pt.z - P.z, L2 = dx * dx + dz * dz;
+    const k = clamp(((x - P.x) * dx + (z - P.z) * dz) / L2), qx = P.x + dx * k, qz = P.z + dz * k;
+    return Math.hypot(x - qx, z - qz) < P.r * 0.8 + m;
+  });
+  const POELEN = [{ ...langs(0.27, 1, 7), r: 5 }, { ...langs(0.62, -1, 7.5), r: 5.5 }, { ...langs(0.08, -1, 8), r: 3.6 }];
+  const WEIDES = [{ ...langs(0.14, 1, 8), r: 7 }, { ...langs(0.4, -1, 8), r: 7.5 }, { ...langs(0.5, 1, 8), r: 7 }, { ...langs(0.78, 1, 8), r: 7.5 }, { ...langs(0.88, -1, 7), r: 6.5 }, { x: 1, z: -74, r: 8 }];
+
   // ---------- grond ----------
-  const groundGeo = new THREE.PlaneGeometry(120, 120, 120, 120);
+  const groundGeo = new THREE.PlaneGeometry(140, 170, 140, 170);
   groundGeo.rotateX(-Math.PI / 2);
+  groundGeo.translate(0, 0, -12);
   const gp = groundGeo.attributes.position;
-  // twee poelen langs het pad en drie bloemenweides waar geen bomen staan
-  const POELEN = [{ x: 7.2, z: -13, r: 4.6 }, { x: -7, z: 6, r: 3.6 }];
-  const WEIDES = [{ x: -7.5, z: 15, r: 6.5 }, { x: 7.5, z: 1, r: 5.5 }, { x: -7, z: -22, r: 6.5 }, { x: 1, z: -41, r: 7 }];
-  const hill0 = (x, z) => Math.sin(x * 0.12) * 0.35 + Math.cos(z * 0.09 + 1) * 0.4 + Math.sin((x + z) * 0.05) * 0.6 + (z < -25 ? (-25 - z) * 0.12 : 0);
-  const kuil = (x, z) => POELEN.reduce((a, P) => a + 0.9 * Math.exp(-((x - P.x) ** 2 + (z - P.z) ** 2) / (P.r * P.r * 0.7)), 0);
+  const hill0 = (x, z) => Math.sin(x * 0.12) * 0.35 + Math.cos(z * 0.09 + 1) * 0.4 + Math.sin((x + z) * 0.05) * 0.6 + (z < -62 ? (-62 - z) * 0.14 : 0);
+  const AMFI = PLEKKEN.find((P) => P.naam === "amfitheater");
+  const kuil = (x, z) => POELEN.reduce((a, P) => a + 0.9 * Math.exp(-((x - P.x) ** 2 + (z - P.z) ** 2) / (P.r * P.r * 0.7)), 0)
+    + 1.5 * (1 - smooth((Math.hypot(x - AMFI.x, z - AMFI.z) - 2.5) / 5)); // het amfitheater ligt in een kom
   const hill = (x, z) => hill0(x, z) - kuil(x, z);
   const inPoel = (x, z, m = 0) => POELEN.some((P) => Math.hypot(x - P.x, z - P.z) < P.r + m);
   const inWeide = (x, z) => WEIDES.some((W) => Math.hypot(x - W.x, z - W.z) < W.r);
@@ -66,19 +90,21 @@ if (renderer) {
   ground.receiveShadow = true;
   scene.add(ground);
 
-  // pad van houtsnippers
-  const pathPts = [[0, 24], [-1.8, 17], [1.6, 10], [-1.2, 3], [1.8, -4], [-0.6, -11], [2.2, -18], [-1.4, -25], [0.4, -32], [0, -38]].map(([x, z]) => new THREE.Vector3(x, 0, z));
-  const pathCurve = new THREE.CatmullRomCurve3(pathPts);
-  const pathGeo = new THREE.TubeGeometry(pathCurve, 220, 0.75, 6, false);
-  pathGeo.scale(1, 0.02, 1);
-  const pathMesh = new THREE.Mesh(pathGeo, new THREE.MeshStandardMaterial({ color: 0x9a7a52, roughness: 1 }));
-  pathMesh.position.y = 0.08;
-  pathMesh.receiveShadow = true;
-  scene.add(pathMesh);
-    const nearPath = (x, z) => { let d = 1e9; for (let t = 0; t <= 1; t += 0.008) { const p = pathCurve.getPoint(t); d = Math.min(d, Math.hypot(p.x - x, p.z - z)); } return d; };
+  // snipperpad als lint dat het reliëf volgt
+  {
+    const pos = [], idx = [];
+    PAD.forEach((pt, i) => {
+      const tg = pathCurve.getTangentAt(i / (PAD.length - 1)), w = 0.8 + 0.12 * Math.sin(i * 0.37);
+      for (const sd of [-1, 1]) { const x = pt.x - tg.z * sd * w, z = pt.z + tg.x * sd * w; pos.push(x, hill(x, z) + 0.04, z); }
+      if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); }
+    });
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const padMesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x9a7a52, roughness: 1, side: THREE.DoubleSide }));
+    padMesh.receiveShadow = true; scene.add(padMesh);
+  }
 
   // minder planten op kleine schermen, zodat telefoons soepel blijven
-  const veel = innerWidth >= 700 ? 1 : 0.55;
+  const veel = innerWidth >= 700 ? 1 : 0.5;
 
   const fruitGeoW = new THREE.SphereGeometry(0.09, 10, 8);
   // ---------- water ----------
@@ -93,9 +119,9 @@ if (renderer) {
   // riet en lisdodde rond het water
   const rietGeo = new THREE.ConeGeometry(0.03, 1.0, 3); rietGeo.translate(0, 0.5, 0);
   const rietMat = new THREE.MeshStandardMaterial({ color: 0x7d8f3e, roughness: 0.9, side: THREE.DoubleSide });
-  const RIET = 420, riet = new THREE.InstancedMesh(rietGeo, rietMat, RIET), rietData = [];
+  const RIET = 900, riet = new THREE.InstancedMesh(rietGeo, rietMat, RIET), rietData = [];
   for (let i = 0; i < RIET; i++) {
-    const P = POELEN[i % 2], a = rnd() * 6.28, d = P.r * (0.85 + rnd() * 0.35);
+    const P = POELEN[i % POELEN.length], a = rnd() * 6.28, d = P.r * (0.85 + rnd() * 0.35);
     const x = P.x + Math.cos(a) * d, z = P.z + Math.sin(a) * d * 0.8;
     if (nearPath(x, z) < 1.1) { rietData.push(null); continue; }
     rietData.push({ x, z, y: hill(x, z), r: rnd() * 6.28, k: 0.6 + rnd() * 0.8, lean: (rnd() - 0.5) * 0.3 });
@@ -106,7 +132,7 @@ if (renderer) {
   const lelieMat = new THREE.MeshStandardMaterial({ color: 0x4f8a3a, roughness: 0.7 });
   const lelieBloem = new THREE.MeshStandardMaterial({ color: 0xfff4f8, emissive: 0x332228, roughness: 0.5 });
   const lelies = [];
-  POELEN.forEach((P, j) => { for (let i = 0; i < 10; i++) {
+  POELEN.forEach((P, j) => { for (let i = 0; i < 14; i++) {
     const a = rnd() * 6.28, d = rnd() * P.r * 0.6, l = new THREE.Mesh(lelieGeo, lelieMat);
     l.position.set(P.x + Math.cos(a) * d, waters[j].position.y + 0.02, P.z + Math.sin(a) * d * 0.8);
     if (i % 3 === 0) { const b = new THREE.Mesh(fruitGeoW, lelieBloem); b.position.y = 0.05; b.scale.set(1.3, 0.8, 1.3); l.add(b); }
@@ -117,34 +143,76 @@ if (renderer) {
   const bladeGeo = new THREE.ConeGeometry(0.035, 0.32, 3, 1);
   bladeGeo.translate(0, 0.16, 0);
   const grassMat = new THREE.MeshStandardMaterial({ color: 0x6f8f3c, side: THREE.DoubleSide, roughness: 0.9 });
-  const GRASS = Math.round(16000 * veel);
+  const GRASS = Math.round(26000 * veel);
   const grass = new THREE.InstancedMesh(bladeGeo, grassMat, GRASS);
   const grassData = [];
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3(), e = new THREE.Euler();
   for (let i = 0; i < GRASS; i++) {
-    let x = (rnd() - 0.5) * 46, z = 28 - rnd() * 72;
-    if (inPoel(x, z, -0.6)) { x += 12; }
+    // het meeste gras dicht bij het pad, waar je het ziet
+    let x, z;
+    if (rnd() < 0.7) { const u = rnd(), w = langs(u, rnd() < 0.5 ? -1 : 1, 0.9 + rnd() * 14); x = w.x; z = w.z; }
+    else { x = (rnd() - 0.5) * 60; z = 48 - rnd() * 128; }
+    if (inPoel(x, z, -0.6) || nearPath(x, z) < 0.85) { x = 60; z = 60; }
     grassData.push({ x, z, y: hill(x, z), r: rnd() * 6.28, k: 0.6 + rnd() * 0.9, lean: (rnd() - 0.5) * 0.5 });
   }
   scene.add(grass);
 
   // ---------- bloemenweides (instanced) ----------
-  const bloemGeo = new THREE.IcosahedronGeometry(0.075, 0); bloemGeo.translate(0, 0.42, 0);
-  const steelGeo = new THREE.CylinderGeometry(0.008, 0.01, 0.42, 3); steelGeo.translate(0, 0.21, 0);
-  const bloemMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, emissive: 0x111111 });
-  const BLOEM = Math.round(5200 * veel);
-  const bloem = new THREE.InstancedMesh(bloemGeo, bloemMat, BLOEM), steel = new THREE.InstancedMesh(steelGeo, grassMat, BLOEM);
-  const KLEUR = [0xffd23a, 0xffeb00, 0xb04ad1, 0x8a5ae0, 0xffffff, 0x4fa8e8, 0xff7a5a, 0xf2a0c8].map((c) => new THREE.Color(c));
+  // Echte bloemen: een krans blaadjes om een hartje, op een steel. Vier soorten uit een Limburgse weide.
+  const plak = (geos) => { // eenvoudige samenvoeging van niet-geïndexeerde geometrieën
+    const ps = [], ns = [];
+    geos.forEach((g) => { g = g.index ? g.toNonIndexed() : g; ps.push(...g.attributes.position.array); ns.push(...g.attributes.normal.array); });
+    const r = new THREE.BufferGeometry(); r.setAttribute("position", new THREE.Float32BufferAttribute(ps, 3)); r.setAttribute("normal", new THREE.Float32BufferAttribute(ns, 3)); return r;
+  };
+  const krans = (n, lang, breed, kom) => plak(Array.from({ length: n }, (_, i) => {
+    const g = new THREE.SphereGeometry(1, 8, 5); g.scale(lang, 0.012, breed); g.translate(lang * 0.95, 0, 0);
+    g.rotateZ(kom); g.rotateY((i / n) * Math.PI * 2); return g;
+  }));
+  const SOORTEN = [
+    { naam: "margriet", blad: krans(14, 0.07, 0.018, 0.12), hart: 0.032, kleur: 0xfbfaf2, hk: 0xf2c21b, h: 0.5, n: 0.32 },
+    { naam: "korenbloem", blad: krans(9, 0.05, 0.022, 0.45), hart: 0.022, kleur: 0x3f6fe0, hk: 0x2a3a8a, h: 0.45, n: 0.22 },
+    { naam: "klaproos", blad: krans(4, 0.06, 0.06, 0.35), hart: 0.02, kleur: 0xe23b2a, hk: 0x1a1a1a, h: 0.55, n: 0.22 },
+    { naam: "knoopkruid", blad: krans(16, 0.035, 0.01, 0.9), hart: 0.035, kleur: 0xb04ad1, hk: 0x7a2a90, h: 0.5, n: 0.24 },
+  ];
+  const hartGeo = new THREE.SphereGeometry(1, 10, 6); hartGeo.scale(1, 0.55, 1);
+  const steelGeo = new THREE.CylinderGeometry(0.006, 0.009, 1, 4); steelGeo.translate(0, 0.5, 0);
+  const BLOEM = Math.round(9000 * veel);
   const bloemData = [];
   for (let i = 0; i < BLOEM; i++) {
     let x, z;
-    if (i % 5) { const W = WEIDES[i % WEIDES.length], a = rnd() * 6.28, d = Math.sqrt(rnd()) * W.r; x = W.x + Math.cos(a) * d; z = W.z + Math.sin(a) * d; }
-    else { x = (rnd() - 0.5) * 40; z = 26 - rnd() * 68; }
-    if (inPoel(x, z, 0.3) || nearPath(x, z) < 0.8) { x = 30; z = 60; } // buiten beeld
-    bloemData.push({ x, z, y: hill(x, z), k: 0.7 + rnd() * 0.7, r: rnd() * 6.28, at: 0.1 + rnd() * 0.25 });
-    bloem.setColorAt(i, KLEUR[Math.floor(rnd() * KLEUR.length)]);
+    if (i % 6) { const W = WEIDES[i % WEIDES.length], a = rnd() * 6.28, d = Math.sqrt(rnd()) * W.r; x = W.x + Math.cos(a) * d; z = W.z + Math.sin(a) * d; }
+    else { const w = langs(rnd(), rnd() < 0.5 ? -1 : 1, 1 + rnd() * 5); x = w.x; z = w.z; } // bermbloemen langs het pad
+    if (inPoel(x, z, 0.3) || inPlek(x, z) || nearPath(x, z) < 0.95) continue;
+    let r = rnd(), sk = 0; while (sk < SOORTEN.length - 1 && r > SOORTEN[sk].n) { r -= SOORTEN[sk].n; sk++; }
+    bloemData.push({ x, z, y: hill(x, z), k: 0.75 + rnd() * 0.6, r: rnd() * 6.28, tilt: (rnd() - 0.5) * 0.5, at: 0.08 + rnd() * 0.3, sk });
   }
-  scene.add(bloem, steel);
+  const bloemLagen = SOORTEN.map((S, j) => {
+    const mijn = bloemData.filter((d) => d.sk === j);
+    const blad = new THREE.InstancedMesh(S.blad, new THREE.MeshStandardMaterial({ color: S.kleur, roughness: 0.55, side: THREE.DoubleSide, emissive: S.kleur, emissiveIntensity: 0.08 }), mijn.length);
+    const hart = new THREE.InstancedMesh(hartGeo, new THREE.MeshStandardMaterial({ color: S.hk, roughness: 0.7 }), mijn.length);
+    const steel = new THREE.InstancedMesh(steelGeo, grassMat, mijn.length);
+    blad.frustumCulled = hart.frustumCulled = steel.frustumCulled = false;
+    scene.add(blad, hart, steel);
+    return { S, mijn, blad, hart, steel };
+  });
+  const mBl = new THREE.Matrix4(), ofs = new THREE.Vector3(), qq = new THREE.Quaternion();
+  function bloemenOp(p, t, calm) {
+    for (const L of bloemLagen) {
+      L.mijn.forEach((d, i) => {
+        const g2 = Math.max(0.001, smooth((p - d.at) / 0.22) * d.k), wind = calm ? 0 : Math.sin(t * 1.3 + d.x * 0.6 + d.z * 0.3) * 0.12;
+        e.set(d.tilt + wind, d.r, wind * 0.5); q.setFromEuler(e);
+        const H = L.S.h * g2;
+        // steel
+        v.set(d.x, d.y, d.z); s.set(g2, H, g2); L.steel.setMatrixAt(i, m4.compose(v, q, s));
+        // bloemhoofd op de top van de gebogen steel
+        ofs.set(0, H, 0).applyQuaternion(q).add(v);
+        s.setScalar(g2); L.blad.setMatrixAt(i, mBl.compose(ofs, q, s));
+        s.setScalar(L.S.hart * g2); L.hart.setMatrixAt(i, mBl.compose(ofs, q, s));
+      });
+      L.steel.instanceMatrix.needsUpdate = L.blad.instanceMatrix.needsUpdate = L.hart.instanceMatrix.needsUpdate = true;
+    }
+  }
+
 
   // ---------- bomen: zachte, organische kruinen ----------
   const blobGeo = (() => {
@@ -165,10 +233,10 @@ if (renderer) {
   const fruitGeo = new THREE.SphereGeometry(0.07, 10, 8);
 
   const KINDS = [
-    { k: "hoog", n: 46, h: [6, 9], r: [1.9, 2.7], start: 0.06, mat: 0.85, trunk: true, clear: 4, gap: 4.5 },
-    { k: "laag", n: 80, h: [2.6, 3.6], r: [1.0, 1.4], start: 0.07, mat: 0.6, trunk: true, fruit: true, clear: 2.8 },
-    { k: "struik", n: 170, h: [0.8, 1.4], r: [0.55, 0.85], start: 0.08, mat: 0.35, fruit: true, clear: 1.5 },
-    { k: "kruid", n: 320, h: [0.2, 0.4], r: [0.18, 0.32], start: 0.09, mat: 0.18, clear: 0.95 },
+    { k: "hoog", n: 70, h: [6, 9], r: [1.9, 2.7], start: 0.06, mat: 0.85, trunk: true, clear: 4, gap: 4.5 },
+    { k: "laag", n: 120, h: [2.6, 3.6], r: [1.0, 1.4], start: 0.07, mat: 0.6, trunk: true, fruit: true, clear: 2.8 },
+    { k: "struik", n: 260, h: [0.8, 1.4], r: [0.55, 0.85], start: 0.08, mat: 0.35, fruit: true, clear: 1.5 },
+    { k: "kruid", n: 420, h: [0.2, 0.4], r: [0.18, 0.32], start: 0.09, mat: 0.18, clear: 0.95 },
   ];
   const plants = [];
   for (const K of KINDS) {
@@ -180,10 +248,11 @@ if (renderer) {
       if (rnd() < 0.66) {
         const u = rnd(), pt = pathCurve.getPoint(u), tg = pathCurve.getTangent(u), side = rnd() < 0.5 ? -1 : 1, off = K.clear + rnd() * 7;
         x = pt.x - tg.z * side * off; z = pt.z + tg.x * side * off;
-      } else { x = (rnd() - 0.5) * 40; z = 26 - rnd() * 68; }
+      } else { x = (rnd() - 0.5) * 44; z = 46 - rnd() * 124; }
       if (nearPath(x, z) < K.clear) continue;
       if (inPoel(x, z, K.trunk ? 2 : 0.6)) continue;
-      if (K.trunk && (inWeide(x, z) || (z < -34 && Math.abs(x - 1) < 7))) continue; // vrij zicht vanaf de uitkijkheuvel
+      if (inPlek(x, z, K.trunk ? 2.5 : 0)) continue;
+      if (K.trunk && (inWeide(x, z) || (z < -64 && Math.abs(x - 1) < 9))) continue; // vrij zicht vanaf de uitkijkheuvel
       if (K.gap && plants.some((p) => p.K.k === K.k && Math.hypot(p.x - x, p.z - z) < K.gap)) continue;
       const g = new THREE.Group();
       g.position.set(x, hill(x, z), z);
@@ -222,48 +291,133 @@ if (renderer) {
   }
 
   // ---------- bijen en vuurvliegjes ----------
-  const BEES = Math.round(420 * veel);
+  const BEES = Math.round(700 * veel);
   const beeGeo = new THREE.BufferGeometry();
   const beePos = new Float32Array(BEES * 3), beeSeed = [];
-  for (let i = 0; i < BEES; i++) beeSeed.push([(rnd() - 0.5) * 24, 0.3 + rnd() * 2.2, 24 - rnd() * 62, rnd() * 6.28, 0.4 + rnd()]);
+  for (let i = 0; i < BEES; i++) beeSeed.push([(rnd() - 0.5) * 26, 0.3 + rnd() * 2.2, 46 - rnd() * 124, rnd() * 6.28, 0.4 + rnd()]);
   beeGeo.setAttribute("position", new THREE.BufferAttribute(beePos, 3));
   const dot = document.createElement("canvas"); dot.width = dot.height = 32; { const c = dot.getContext("2d"), gr = c.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = gr; c.fillRect(0, 0, 32, 32); }
   const beeMat = new THREE.PointsMaterial({ map: new THREE.CanvasTexture(dot), color: 0xffeb00, size: 0.12, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
   const bees = new THREE.Points(beeGeo, beeMat);
   scene.add(bees);
 
-  // ---------- camerapad: van overzicht naar een wandeling over het pad ----------
-  // 0–0,12: vanaf de rand omlaag naar het begin van het pad. 0,12–0,9: op ooghoogte lopen.
-  // 0,9–1: de heuvel op en omkijken over het bos.
-  const OOG = 1.65, IN = 0.12, UIT = 0.9;
-  const padY = (u, h = OOG) => { const pt = pathCurve.getPoint(clamp(u)); pt.y = hill(pt.x, pt.z) + h; return pt; };
-  const start = new THREE.Vector3(3, 8, 36), startLook = new THREE.Vector3(0, 1, 8);
-  const eind = new THREE.Vector3(2, 0, -47); eind.y = hill(eind.x, eind.z) + 12;
-  const eindLook = new THREE.Vector3(0, 0, -6);
-  const tA = new THREE.Vector3(), tB = new THREE.Vector3();
+  // ---------- bouwwerken uit het plan ----------
+  const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o });
+  const hout = M(0x8a6a48), houtDonker = M(0x5a4430), dakGroen = M(0x5f7f3a), steen = M(0xc2ad8e), podium = M(0xb5553a), raam = M(0x1e2a2a, { roughness: 0.2, metalness: 0.3 });
+  const glas = M(0xcfe6f0, { roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false });
+  const blok = (w, h, d, mat, x = 0, y = 0, z = 0, g) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y + h / 2, z); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+  const stam = (len, r, mat, x, y, z, ry, g) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), mat); m.rotation.set(0, ry, Math.PI / 2); m.position.set(x, y + r, z); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+  const kijkNaarPad = (P, g) => { const pt = pathCurve.getPointAt(Math.max(0, P.u - 0.06)); g.rotation.y = Math.atan2(pt.x - P.x, pt.z - P.z); };
+  const BOUW = PLEKKEN.map((P) => {
+    const g = new THREE.Group(); g.position.set(P.x, hill(P.x, P.z) - 0.05, P.z); kijkNaarPad(P, g);
+    if (P.naam === "entree") {
+      // zitcirkel van boomstammen en een bord met de huisregels
+      for (let i = 0; i < 7; i++) { const a = (i / 7) * 6.28; stam(1.6, 0.2, houtDonker, Math.cos(a) * 2.4, 0, Math.sin(a) * 2.4, a + Math.PI / 2, g); }
+      blok(0.12, 1.4, 0.12, hout, -0.8, 0, 3.2, g); blok(0.12, 1.4, 0.12, hout, 0.8, 0, 3.2, g);
+      blok(1.9, 1.0, 0.08, M(0x23483a), 0, 1.0, 3.2, g);
+    } else if (P.naam === "leercentrum") {
+      // houten leslokaal met groen dak, veranda en insectenhotel
+      blok(7, 0.3, 5, houtDonker, 0, 0, 0, g);
+      blok(6.4, 2.8, 4.2, hout, 0, 0.3, -0.3, g);
+      for (const x of [-2, 0, 2]) blok(1.2, 1.1, 0.06, raam, x, 1.3, 1.82, g);
+      blok(1.1, 2.1, 0.06, raam, 2.6, 0.3, 1.82, g);
+      const dak = blok(7.4, 0.35, 5.6, dakGroen, 0, 3.1, -0.1, g); dak.rotation.x = -0.12;
+      for (const x of [-3.3, 3.3]) blok(0.16, 2.9, 0.16, houtDonker, x, 0.3, 2.3, g);
+      const hotel = new THREE.Group(); hotel.position.set(4.6, 0, 1.4); g.add(hotel);
+      blok(1, 1.6, 0.5, houtDonker, 0, 0, 0, hotel); blok(0.85, 1.3, 0.1, M(0xa07a4a), 0, 0.15, 0.25, hotel);
+      const kap = blok(1.2, 0.12, 0.7, dakGroen, 0, 1.6, 0, hotel); kap.rotation.z = 0.05;
+      for (let i = 0; i < 3; i++) stam(1.2, 0.18, houtDonker, -1.5 + i * 1.5, 0, 3.6, 0, g); // bankjes voor de les buiten
+    } else if (P.naam === "amfitheater") {
+      // zitvorm: trappen in een halve kom rond een rood podium, zoals een klein Romeins theater
+      const prof = [new THREE.Vector2(0.01, -0.6), new THREE.Vector2(0.01, 0)];
+      let r = 2.2; prof.push(new THREE.Vector2(r, 0));
+      for (let i = 1; i <= 6; i++) { prof.push(new THREE.Vector2(r, i * 0.38)); r += 0.75; prof.push(new THREE.Vector2(r, i * 0.38)); }
+      prof.push(new THREE.Vector2(r, -0.6));
+      const fi = Math.PI * 1.15, f0 = -fi / 2 + Math.PI * 0.5;
+      const kom = new THREE.Mesh(new THREE.LatheGeometry(prof, 64, f0, fi), steen); kom.castShadow = kom.receiveShadow = true; g.add(kom);
+      const schijf = new THREE.Mesh(new THREE.CircleGeometry(2.2, 40), podium); schijf.rotation.x = -Math.PI / 2; schijf.position.y = 0.02; schijf.receiveShadow = true; g.add(schijf);
+      const vorm = new THREE.Shape(prof.slice(1, -1).map((v2) => new THREE.Vector2(v2.x, v2.y))); vorm.lineTo(r, -0.6); vorm.lineTo(0.01, -0.6);
+      for (const f of [f0, f0 + fi]) { const kap = new THREE.Mesh(new THREE.ShapeGeometry(vorm), steen); kap.material = steen; kap.rotation.y = f - Math.PI / 2; g.add(kap); }
+      steen.side = THREE.DoubleSide;
+    } else if (P.naam === "kas") {
+      // doe-ruimte: een kas, kweekbedden, compostbakken en een regenton
+      const kas = new THREE.Group(); kas.position.set(0, 0, -1.5); g.add(kas);
+      const W = 4, L = 6, H = 2.1;
+      blok(W, 0.3, L, houtDonker, 0, 0, 0, kas);
+      const wand = (w, h, x, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), glas); m.position.set(x, 0.3 + h / 2, z); m.rotation.y = ry; kas.add(m); };
+      wand(L, H, -W / 2, 0, Math.PI / 2); wand(L, H, W / 2, 0, Math.PI / 2); wand(W, H, 0, -L / 2, 0); wand(W, H, 0, L / 2, 0);
+      for (const sd of [-1, 1]) { const d = new THREE.Mesh(new THREE.PlaneGeometry(L, 2.6), glas); d.rotation.order = "YXZ"; d.rotation.set(sd * -0.9, Math.PI / 2, 0); d.position.set(sd * W / 4, 0.3 + H + 0.81, 0); kas.add(d); }
+      for (const x of [-W / 2, W / 2]) for (const z of [-L / 2, 0, L / 2]) blok(0.07, H, 0.07, M(0xeeeeea), x, 0.3, z, kas);
+      blok(0.07, 0.07, L, M(0xeeeeea), 0, 0.3 + H + 1.6, 0, kas);
+      for (const x of [-1.1, 1.1]) { blok(1.1, 0.5, 4.6, houtDonker, x, 0.3, 0, kas); blok(1.0, 0.06, 4.5, M(0x3a2a1a), x, 0.8, 0, kas); for (let i = 0; i < 6; i++) { const pl = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), leafMats[3]); pl.position.set(x, 0.95, -2 + i * 0.8); kas.add(pl); } }
+      for (let i = 0; i < 3; i++) { blok(1.4, 0.9, 1.4, hout, 3.6, 0, -3 + i * 1.6, g); blok(1.25, 0.05, 1.25, M(0x4a3420), 3.6, 0.88, -3 + i * 1.6, g); }
+      for (const z of [-1.5, 1.5]) { blok(1.2, 0.45, 2.6, houtDonker, -3.8, 0, z + 1.2, g); for (let i = 0; i < 4; i++) { const pl = new THREE.Mesh(new THREE.SphereGeometry(0.26, 8, 6), leafMats[4]); pl.position.set(-3.8, 0.6, z + 0.3 + i * 0.6); g.add(pl); } }
+      const ton = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 1, 16), M(0x23483a)); ton.position.set(2.4, 0.5, 2); ton.castShadow = true; g.add(ton);
+    }
+    g.scale.setScalar(0.001); scene.add(g);
+    return { P, g };
+  });
+
+  // ---------- de wandelaar ----------
+  // Een eenvoudige figuur die over het pad loopt; jij volgt over zijn schouder.
+  const loper = new THREE.Group();
+  const huid = new THREE.MeshStandardMaterial({ color: 0xd9a77f, roughness: 0.8 });
+  const shirt = new THREE.MeshStandardMaterial({ color: 0x6e1e82, roughness: 0.85 });
+  const broek = new THREE.MeshStandardMaterial({ color: 0x3a4a3a, roughness: 0.9 });
+  const schoen = new THREE.MeshStandardMaterial({ color: 0x3a2a1e, roughness: 0.9 });
+  const ledemaat = (r1, r2, len, mat) => { const g = new THREE.CapsuleGeometry((r1 + r2) / 2, len, 4, 8); g.translate(0, -len / 2 - (r1 + r2) / 2, 0); const m = new THREE.Mesh(g, mat); m.castShadow = true; return m; };
+  const romp = new THREE.Mesh(new THREE.CapsuleGeometry(0.19, 0.42, 4, 10), shirt); romp.position.y = 1.18; romp.scale.z = 0.72; romp.castShadow = true;
+  const hoofd = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), huid); hoofd.position.y = 1.67; hoofd.castShadow = true;
+  const haar = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 12, 0, 6.28, 0, 1.7), new THREE.MeshStandardMaterial({ color: 0x4a3222, roughness: 0.9 })); haar.position.y = 1.69; haar.rotation.x = -0.35;
+  const rugzak = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.38, 0.16), new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.8 })); rugzak.position.set(0, 1.25, -0.2); rugzak.castShadow = true;
+  const heup = (x) => { const g = new THREE.Group(); g.position.set(x, 0.9, 0); const been = ledemaat(0.07, 0.06, 0.62, broek); g.add(been); const voet = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.07, 0.24), schoen); voet.position.set(0, -0.86, 0.05); g.add(voet); return g; };
+  const schouder = (x) => { const g = new THREE.Group(); g.position.set(x, 1.48, 0); g.add(ledemaat(0.05, 0.045, 0.5, shirt)); const hand = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), huid); hand.position.y = -0.66; g.add(hand); return g; };
+  const beenL = heup(-0.11), beenR = heup(0.11), armL = schouder(-0.26), armR = schouder(0.26);
+  loper.add(romp, hoofd, haar, rugzak, beenL, beenR, armL, armR);
+  scene.add(loper);
+
+  // ---------- camera: overzicht, dan achter de wandelaar aan, dan de uitkijkheuvel ----------
+  const IN = 0.08, UIT = 0.93;
+  const opPad = (u) => { const pt = pathCurve.getPointAt(clamp(u)); pt.y = hill(pt.x, pt.z); return pt; };
+  const start = new THREE.Vector3(4, 14, 62), startLook = new THREE.Vector3(0, 0, 20);
+  const top = new THREE.Vector3(0.5, 0, -74); top.y = hill(top.x, top.z);
+  const eind = new THREE.Vector3(10, top.y + 9, -84), eindLook = new THREE.Vector3(-1, 0, -30);
+  const tA = new THREE.Vector3(), tB = new THREE.Vector3(), tC = new THREE.Vector3(), achter = new THREE.Vector3();
+  let stap = 0, vorigU = 0;
   function cameraOp(p, t, calm) {
+    // waar is de wandelaar?
+    const u = clamp((p - IN) / (UIT - IN));
+    const pos = u < 1 ? opPad(u) : opPad(1).lerp(top, smooth((p - UIT) / (1 - UIT) * 2));
+    const voor = opPad(Math.min(1, u + 0.01));
+    loper.position.copy(pos);
+    loper.rotation.y = Math.atan2(voor.x - pos.x, voor.z - pos.z) || loper.rotation.y;
+    // stappen: de benen bewegen alleen als hij echt loopt
+    const ds = Math.abs(u - vorigU) * pathCurve.getLength(); vorigU = u;
+    stap += ds * 1.9;
+    const zwaai = calm ? 0 : Math.min(1, ds * 25) * 0.55;
+    beenL.rotation.x = Math.sin(stap) * zwaai; beenR.rotation.x = -Math.sin(stap) * zwaai;
+    armL.rotation.x = -Math.sin(stap) * zwaai * 0.8; armR.rotation.x = Math.sin(stap) * zwaai * 0.8;
+    romp.position.y = 1.18 + Math.abs(Math.cos(stap)) * zwaai * 0.04;
+    // achter en iets boven de wandelaar, met af en toe een blik opzij
+    tA.set(Math.sin(loper.rotation.y), 0, Math.cos(loper.rotation.y));
+    const opzij = Math.sin(u * 11) * 0.9;
+    achter.copy(pos).addScaledVector(tA, -4.6); achter.x += -tA.z * opzij * 1.6; achter.z += tA.x * opzij * 1.6;
+    achter.y = Math.max(pos.y, hill(achter.x, achter.z)) + 2.5;
+    tB.copy(pos).addScaledVector(tA, 4); tB.y = pos.y + 1.3 + Math.sin(clamp((p - 0.55) / 0.2) * Math.PI) * 1.2;
+    // loop je langs het leercentrum, het amfitheater of de kas, dan kijk je ernaar
+    for (const P of PLEKKEN) { const w = smooth(1 - Math.abs(u - P.u) / 0.05) * 0.7; if (w > 0) { tC.set(P.x, hill(P.x, P.z) + 1.2, P.z); tB.lerp(tC, w); } }
     if (p < IN) {
       const k = smooth(p / IN);
-      camera.position.lerpVectors(start, padY(0), k);
-      look.lerpVectors(startLook, padY(0.05), k);
+      camera.position.lerpVectors(start, achter, k); look.lerpVectors(startLook, tB, k);
     } else if (p < UIT) {
-      const u = (p - IN) / (UIT - IN);
-      camera.position.copy(padY(u));
-      look.copy(padY(u + 0.035));
-      // rondkijken: links, rechts, en rond 2035 omhoog naar het kronendak
-      const kijk = Math.sin(u * 17) * 1.4, op = Math.sin(clamp((p - 0.55) / 0.2) * Math.PI) * 1.3;
-      const tg = pathCurve.getTangent(clamp(u));
-      look.x += -tg.z * kijk; look.z += tg.x * kijk; look.y += op;
-      if (!calm) camera.position.y += Math.abs(Math.sin(u * 140)) * 0.05; // stappen
+      camera.position.copy(achter); look.copy(tB);
     } else {
       const k = smooth((p - UIT) / (1 - UIT));
-      tA.copy(padY(1)); tB.copy(padY(1.035));
-      camera.position.lerpVectors(tA, eind, k);
-      look.lerpVectors(tB, eindLook, k);
+      camera.position.lerpVectors(achter, eind, k); look.lerpVectors(tB, eindLook, k);
     }
-    if (!calm) { // de muis draait je hoofd een beetje
-      tA.subVectors(look, camera.position).normalize();
-      look.x += -tA.z * mx * 3; look.z += tA.x * mx * 3; look.y += -my * 1.5;
+    if (!calm) {
+      tC.subVectors(look, camera.position).normalize();
+      look.x += -tC.z * mx * 3; look.z += tC.x * mx * 3; look.y += -my * 1.5;
       camera.position.y += Math.sin(t * 0.5) * 0.02;
     }
     camera.lookAt(look);
@@ -380,17 +534,19 @@ if (renderer) {
     mijn.userData.ring.material.opacity = 0.5 + 0.4 * Math.sin(t * 3);
   }];
 
+  let laatsteP = -1;
   function frame(now) {
     requestAnimationFrame(frame);
     if (!visible) return;
     const t = now / 1000, calm = still();
-    prog += (target - prog) * (calm ? 1 : 0.08);
+    prog += (target - prog) * (calm ? 1 : 0.035); // rustig: het bos loopt achter je scroll aan
     const p = prog;
     palette(p);
     ui(p);
 
     // camera
     cameraOp(p, t, calm);
+    sky.position.copy(camera.position);
     // de zon en zijn schaduwen lopen met je mee
     sun.position.add(camera.position); sun.target.position.copy(camera.position); sun.target.updateMatrixWorld();
 
@@ -402,23 +558,21 @@ if (renderer) {
       if (!calm && gr > 0.2) P.g.rotation.z = Math.sin(t * 0.9 + P.sway) * 0.012 * gr;
       for (const f of P.extras) f.visible = f.userData.blossom ? gr > 0.55 && p < 0.8 : gr > 0.8;
     }
+    for (const B of BOUW) { const k = smooth((p - B.P.at) / 0.08); B.g.scale.set(Math.max(0.001, k), Math.max(0.001, k), Math.max(0.001, k)); }
     hooks.forEach((h) => h(t));
-    // gras groeit mee en wordt voller
+    // gras en bloemen groeien mee; alleen herrekenen als het jaar verschuift (scheelt veel rekenwerk)
+    const veranderd = Math.abs(p - laatsteP) > 0.0006 || laatsteP < 0;
+    if (veranderd) { laatsteP = p;
     const gg = 0.35 + smooth(p * 1.6) * 0.9;
     for (let i = 0; i < GRASS; i++) {
       const d = grassData[i];
-      e.set(d.lean + (calm ? 0 : Math.sin(t * 1.4 + d.x) * 0.08), d.r, 0);
+      e.set(d.lean, d.r, 0);
       q.setFromEuler(e); v.set(d.x, d.y, d.z); s.set(1, d.k * gg, 1);
       grass.setMatrixAt(i, m4.compose(v, q, s));
     }
     grass.instanceMatrix.needsUpdate = true;
-    for (let i = 0; i < BLOEM; i++) {
-      const d = bloemData[i], g2 = smooth((p - d.at) / 0.25) * d.k;
-      e.set(calm ? 0 : Math.sin(t * 1.2 + d.x * 0.7) * 0.1, d.r, 0);
-      q.setFromEuler(e); v.set(d.x, d.y, d.z); s.setScalar(Math.max(0.001, g2));
-      m4.compose(v, q, s); bloem.setMatrixAt(i, m4); steel.setMatrixAt(i, m4);
+    bloemenOp(p, t, true);
     }
-    bloem.instanceMatrix.needsUpdate = steel.instanceMatrix.needsUpdate = true;
     const rg = 0.3 + smooth((p - 0.05) / 0.4) * 0.8;
     for (let i = 0; i < RIET; i++) {
       const d = rietData[i]; if (!d) { riet.setMatrixAt(i, m4.makeScale(0, 0, 0)); continue; }
