@@ -13,6 +13,7 @@ Publiek toegankelijk voedselbos in de gemeente Stein: natuur, lokaal voedsel, ed
 - [ ] Eerste gesprek gemeente (fase 1: verkenning)
 
 ## Structuur
+- `docs/concept.md` — uitgewerkt concept (zonering, beplanting, spelregels, organisatie, educatie, beheer, financiën, actielijst)
 - `docs/projectbeschrijving.pdf` — projectbeschrijving voor de gemeente
 - `docs/gemeente/` — stukken en verslagen rond het overleg met de gemeente
 
