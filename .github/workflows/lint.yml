@@ -21,7 +21,7 @@ jobs:
       - name: CSS
         if: always()
         run: |
-          npm install --no-save --no-audit --no-fund stylelint@16 stylelint-config-standard@38
+          npm install --no-save --no-audit --no-fund stylelint@16 stylelint-config-recommended@16
           code=0
           npx stylelint "site/*.css" -f unix > sl.txt 2>&1 || code=$?
           cat sl.txt
