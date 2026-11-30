@@ -1,28 +1,46 @@
 # De Steinse Meent
 
-Publiek toegankelijk voedselbos in de gemeente Stein: natuur, lokaal voedsel, educatie en ontmoeting op één gemeenschappelijke plek.
+**Een gemeenschappelijk voedselbos in de gemeente Stein (Zuid-Limburg)**, waar natuur, lokaal voedsel, educatie en ontmoeting samenkomen. *Wie bijdraagt, deelt mee.*
 
-- **Initiatiefnemer:** Nick Peters (NHC Peters)
-- **Uitvoering:** Stichting De Steinse Meent (werknaam, in oprichting)
-- **Omvang fase 1:** 0,5–1 hectare
-- **Startbegroting fase 1:** € 28.000 (excl. grond)
+> Status: **in voorbereiding**. Stichting De Steinse Meent is in oprichting. De verkenning met de gemeente Stein start in december 2026.
 
-## Status
-- [x] Projectbeschrijving
-- [x] Gemeente akkoord met eerste gesprek — week 51 (14–18 dec 2026)
-- [ ] Eerste gesprek gemeente (fase 1: verkenning)
+## Over het project
+Een *meent* was vroeger grond die een dorp samen gebruikte en beheerde. De Steinse Meent vertaalt dat idee naar een voedselbos van circa 0,5–1 hectare. Het is publiek toegankelijk en wordt door vrijwilligers aangelegd en beheerd. Er is een vast programma voor scholen, en op termijn is er ruimte voor dagbesteding in het groen.
 
-## Structuur
-- `docs/concept.md` — uitgewerkt concept (zonering, beplanting, spelregels, organisatie, educatie, beheer, financiën, actielijst)
-- `docs/projectbeschrijving.pdf` — projectbeschrijving voor de gemeente
-- `docs/gemeente/` — stukken en verslagen rond het overleg met de gemeente
+| | |
+|---|---|
+| **Locatie** | Gemeente Stein, perceel nog te bepalen |
+| **Omvang fase 1** | 0,5–1 ha |
+| **Startinvestering** | € 28.000 (excl. grond) |
+| **Beoogde opening** | voorjaar 2028 |
+| **Initiatiefnemer** | Nick Peters (NHC Peters), met GRØNN Studio |
 
-## Fasering
+## Wat staat er in deze repository
+| Pad | Inhoud |
+|---|---|
+| [`site/`](site/) | Website van de stichting: een landingspagina die het plan interactief uitlegt |
+| [`docs/projectbeschrijving-uitgebreid.pdf`](docs/projectbeschrijving-uitgebreid.pdf) | Uitgebreide projectbeschrijving (bron in [`docs/src/`](docs/src/)) |
+| [`docs/projectbeschrijving.pdf`](docs/projectbeschrijving.pdf) | Eerste, korte projectbeschrijving |
+| [`docs/concept.md`](docs/concept.md) | Werkdocument met het uitgewerkte concept |
+| [`docs/gemeente/`](docs/gemeente/) | Voorbereiding en verslagen van het overleg met de gemeente |
+| [`docs/openbaar-maken.md`](docs/openbaar-maken.md) | Checklist voor het openbaar maken van deze repository |
+
+## Planning
 | Fase | Periode |
 |---|---|
-| 1. Verkenning | 0–3 mnd |
-| 2. Voorbereiding | 2–6 mnd |
-| 3. Ontwerp en financiering | 4–8 mnd |
-| 4. Randvoorwaarden | 6–10 mnd |
-| 5. Aanleg fase 1 | 10–18 mnd |
-| 6. Openstelling | vanaf 18 mnd |
+| 1. Verkenning | dec 2026 – feb 2027 |
+| 2. Voorbereiding | jan – apr 2027 |
+| 3. Ontwerp en financiering | voorjaar 2027 |
+| 4. Randvoorwaarden | zomer 2027 |
+| 5. Aanleg fase 1 | najaar 2027 – voorjaar 2028 |
+| 6. Openstelling | vanaf voorjaar 2028 |
+
+## Meedoen
+We zoeken meentleden (vrijwilligers), bestuursleden, scholen, grondeigenaren en partners. Zie [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Website bekijken
+Open `site/index.html` in je browser. Zodra de repository openbaar is, publiceert GitHub Pages de site automatisch (zie [docs/openbaar-maken.md](docs/openbaar-maken.md)).
+
+## Licentie
+- Teksten, documenten en ontwerpen: [CC BY-SA 4.0](LICENSE-DOCS.md)
+- Code van de website: [MIT](LICENSE)

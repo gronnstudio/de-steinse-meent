@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De Steinse Meent · gemeenschappelijk voedselbos in Stein</title>
+<meta name="description" content="De Steinse Meent: een publiek toegankelijk voedselbos in de gemeente Stein, waar natuur, lokaal voedsel, educatie en ontmoeting samenkomen.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="#top">De Steinse <b>Meent</b></a>
+  <nav>
+    <a href="#idee">Het idee</a>
+    <a href="#ontwerp">Het bos</a>
+    <a href="#lagen">Zeven lagen</a>
+    <a href="#tijdlijn">Planning</a>
+    <a href="#begroting">Begroting</a>
+    <a href="#meedoen" class="btn small">Doe mee</a>
+  </nav>
+</header>
+
+<section class="hero" id="top">
+  <div class="hero-inner">
+    <p class="kicker">Stichting De Steinse Meent · in oprichting</p>
+    <h1>Een voedselbos van en voor Stein</h1>
+    <p class="lead">Een gemeenschappelijke groene plek waar natuur, lokaal voedsel, educatie en ontmoeting samenkomen. <em>Wie bijdraagt, deelt mee.</em></p>
+    <div class="cta"><a href="#meedoen" class="btn">Word meentlid</a><a href="#ontwerp" class="btn ghost">Bekijk het plan</a></div>
+  </div>
+  <div class="stats">
+    <div><b>0,75</b><span>hectare (fase 1)</span></div>
+    <div><b>7</b><span>lagen eetbaar bos</span></div>
+    <div><b>±2.500</b><span>planten bij de start</span></div>
+    <div><b>2028</b><span>beoogde opening</span></div>
+  </div>
+</section>
+
+<section id="idee" class="wrap">
+  <h2>Wat is een meent?</h2>
+  <div class="cols3">
+    <article><h3>Vroeger</h3><p>Een meent was grond die een dorp samen gebruikte en beheerde, bijvoorbeeld om vee te weiden of hout te sprokkelen. Niemand was de eigenaar, iedereen was verantwoordelijk.</p></article>
+    <article><h3>Nu</h3><p>De Steinse Meent vertaalt dat idee naar een <b>voedselbos</b>: een eetbaar ecosysteem met bomen, struiken en kruiden, dat de gemeenschap samen aanlegt, beheert en oogst.</p></article>
+    <article><h3>Waarom</h3><p>Meer biodiversiteit, een klimaatbestendige leefomgeving, een buitenlokaal voor scholen en een plek waar buren elkaar ontmoeten. Later wordt het ook een plek voor zinvolle dagbesteding.</p></article>
+  </div>
+</section>
+
+<section id="ontwerp" class="band">
+  <div class="wrap">
+    <h2>Zo ziet het bos eruit</h2>
+    <p class="sub">Klik op een zone op de kaart. <span class="muted">Principeschets: het definitieve ontwerp volgt na de locatiekeuze.</span></p>
+    <div class="map-grid">
+      <svg viewBox="0 0 600 400" class="map" role="img" aria-label="Plattegrond voedselbos met zes zones">
+        <rect x="0" y="0" width="600" height="400" rx="18" class="ground"/>
+        <path data-zone="D" class="zone z-d" d="M20 20 H580 V380 H20 Z M70 70 V330 H530 V70 Z" fill-rule="evenodd"/>
+        <rect data-zone="C" class="zone z-c" x="200" y="70" width="330" height="260"/>
+        <rect data-zone="B" class="zone z-b" x="70" y="160" width="130" height="170"/>
+        <rect data-zone="A" class="zone z-a" x="70" y="70" width="130" height="90"/>
+        <rect data-zone="E" class="zone z-e" x="430" y="270" width="100" height="60"/>
+        <rect data-zone="F" class="zone z-f" x="430" y="70" width="100" height="60"/>
+        <path d="M135 115 C 260 110, 330 120, 400 200 S 300 300, 135 250 Z" class="path"/>
+        <g class="trees" id="trees"></g>
+        <g class="labels">
+          <text x="135" y="120">A</text><text x="135" y="250">B</text><text x="315" y="205">C</text>
+          <text x="45" y="205">D</text><text x="480" y="305">E</text><text x="480" y="105">F</text>
+        </g>
+      </svg>
+      <div class="zone-info" id="zoneInfo" aria-live="polite">
+        <p class="tag">Zone C</p>
+        <h3>Productief voedselbos</h3>
+        <p>Het hart van de meent: ongeveer 4.000 m² met zeven lagen, aangeplant in groepjes rond grote bomen.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="lagen" class="wrap">
+  <h2>De zeven lagen van een voedselbos</h2>
+  <p class="sub">Een voedselbos werkt als een natuurlijk bos: elke laag vangt licht en ruimte die de andere laten liggen. Kies een laag.</p>
+  <div class="layers">
+    <div class="layer-buttons" id="layerButtons"></div>
+    <div class="layer-card" id="layerCard"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Wie mag wat?</h2>
+    <div class="cols3">
+      <article class="card"><h3>Iedereen</h3><p>Wandelen, verblijven en kijken, elke dag van zonsopkomst tot zonsondergang. <b>Proeven mag</b>: een handje voor jezelf.</p></article>
+      <article class="card accent"><h3>Meentleden</h3><p>Help minstens vier dagen per jaar mee en oogst op de oogstdagen (juni–oktober) voor je eigen huishouden.</p></article>
+      <article class="card"><h3>Scholen en groepen</h3><p>Buitenlessen op afspraak: zaaien, bloei, oogst en bodemleven. Een buitenlokaal om de hoek.</p></article>
+    </div>
+    <ol class="rules">
+      <li>Blijf op de paden, het bos is nog jong</li><li>Plukken voor thuis alleen op oogstdagen</li><li>Honden aan de lijn</li><li>Geen vuur, geen afval</li><li>Iets kapot? Meld het via de QR-code</li>
+    </ol>
+  </div>
+</section>
+
+<section id="tijdlijn" class="wrap">
+  <h2>Van idee naar bos</h2>
+  <p class="sub">Schuif door de tijd.</p>
+  <input type="range" id="timeSlider" min="0" max="5" value="0" aria-label="Fase kiezen">
+  <div class="timeline" id="timeline"></div>
+  <div class="phase-card" id="phaseCard"></div>
+</section>
+
+<section id="begroting" class="band">
+  <div class="wrap">
+    <h2>Wat kost het?</h2>
+    <p class="sub">Startinvestering fase 1: <b>€ 28.000</b> (exclusief grond). Ga met je muis over de balk.</p>
+    <div class="budget-bar" id="budgetBar"></div>
+    <div class="budget-legend" id="budgetLegend"></div>
+    <div class="cols3 money">
+      <article><h3>Crowdfunding</h3><p>Via Crowdfunding voor Natuur kan iedereen een boom, struik of pad mogelijk maken.</p></article>
+      <article><h3>Lokale partners</h3><p>Bedrijven sponsoren of dragen bij in natura: hout, snippers, machines en plantmateriaal.</p></article>
+      <article><h3>Vrienden van de Meent</h3><p>Voor € 25 per jaar help je het bos blijvend groeien.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="meedoen" class="wrap join">
+  <div>
+    <h2>Doe mee</h2>
+    <p>De Steinse Meent ontstaat alleen als we het samen doen. We zoeken:</p>
+    <ul class="checks">
+      <li>Meentleden die willen helpen planten, snoeien en oogsten</li>
+      <li>Bestuursleden en kernteamleden</li>
+      <li>Scholen die een buitenlokaal willen</li>
+      <li>Grondeigenaren met 0,5–1 ha in of rond Stein</li>
+      <li>Sponsoren en partners</li>
+    </ul>
+  </div>
+  <form class="form" id="joinForm">
+    <label>Naam<input name="naam" required></label>
+    <label>E-mail<input name="email" type="email" required></label>
+    <label>Ik wil…
+      <select name="rol"><option>meentlid worden</option><option>in het kernteam of bestuur</option><option>als school meedoen</option><option>grond aanbieden</option><option>sponsoren</option><option>op de hoogte blijven</option></select>
+    </label>
+    <button class="btn" type="submit">Aanmelden</button>
+    <p class="muted small" id="formMsg">Dit formulier is een voorbeeld en verstuurt nog niets.</p>
+  </form>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><b>Stichting De Steinse Meent</b> (in oprichting) · Stein, Zuid-Limburg</p>
+    <p class="muted">Initiatief van Nick Peters · ontwerp GRØNN Studio · Designing Living Ecosystems</p>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
