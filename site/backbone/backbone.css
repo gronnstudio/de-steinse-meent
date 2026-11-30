@@ -1,0 +1,249 @@
+/* GRØNN backbone — de gedeelde ruggengraat van de GRØNN-familie
+   (gronn.studio, GRØNN Atlas, en wat er nog komt). Eigenaar, 22 nov 2026:
+   "dit zoals in atlas wil ik als herkenningspunt overal in gronn backbone
+   zien, dus alle websites krijgen zelfde gimmicks".
+
+   Geen framework: één stylesheet en één script. Alle klassen beginnen met
+   gb- zodat ze naast de eigen css van een site kunnen staan.
+   Inhoud, in deze volgorde:
+     1  merktokens en raster
+     2  type en de oranje punt
+     3  knoppen, cirkelwoord, pijl
+     4  mozaïek-opening
+     5  dock, komeet, omhoog, menu
+     6  weergave
+     7  flapjes (sneltoetsen rechts, familie links) en het sneltoetsenpaneel
+     8  donker, weergave-klassen, minder beweging */
+
+/* ── 1 · merktokens en raster ───────────────────────────────────────── */
+:root {
+  --gb-wit: #efeeea; --gb-zwart: #202020; --gb-oranje: #ff5b04;
+  --gb-grond: var(--gb-wit); --gb-inkt: var(--gb-zwart);
+  --gb-gedempt: color-mix(in srgb, var(--gb-inkt) 72%, var(--gb-grond));
+  --gb-lijn: color-mix(in srgb, var(--gb-inkt) 16%, var(--gb-grond));
+  --gb-donker-vlak: #2b2b2b;
+  --gb-breedte: 1280px; --gb-goot: 24px;
+  --gb-knop-klein: 36px; --gb-knop: 48px; --gb-knop-groot: 64px;
+  --gb-kaart-hoek: 16px; --gb-foto-hoek: 6px;
+  --gb-ease: cubic-bezier(.22, 1, .36, 1);
+  --gb-syne: "Syne", system-ui, sans-serif;
+  --gb-sans: "Montserrat", system-ui, sans-serif;
+  --gb-mono: "Geist Mono", ui-monospace, monospace;
+}
+@media (min-width: 768px) { :root { --gb-goot: 40px; } }
+@media (min-width: 1024px) { :root { --gb-goot: 64px; } }
+
+/* alles van de backbone rekent met de rand erin, ook op een site zonder eigen reset */
+:where([class^="gb-"], [class*=" gb-"]), :where([class^="gb-"], [class*=" gb-"]) *, :where([class^="gb-"], [class*=" gb-"])::before, :where([class^="gb-"], [class*=" gb-"])::after { box-sizing: border-box; }
+.gb-raster { width: 100%; max-width: calc(var(--gb-breedte) + 2 * var(--gb-goot)); margin-inline: auto; padding-inline: max(var(--gb-goot), env(safe-area-inset-left, 0px)); }
+.gb-overslaan { position: fixed; z-index: 200; top: 12px; left: 12px; display: inline-flex; align-items: center; height: var(--gb-knop); padding: 0 20px; border-radius: 999px; background: var(--gb-oranje); color: var(--gb-zwart); font: 600 15px/1 var(--gb-sans); text-decoration: none; translate: 0 -200%; }
+.gb-overslaan:focus { translate: 0 0; }
+.gb-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ── 2 · type en de oranje punt ─────────────────────────────────────── */
+.gb-label { margin: 0; font: 600 12px/1.5 var(--gb-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--gb-gedempt); }
+.gb-display, .gb-h1, .gb-h2, .gb-h3 { margin: 0; font-family: var(--gb-syne); font-weight: 700; letter-spacing: -.035em; text-wrap: balance; }
+.gb-display { font-size: clamp(40px, 7.4vw, 104px); line-height: .98; }
+.gb-h1 { font-size: clamp(34px, 5.4vw, 72px); line-height: 1.02; }
+.gb-h2 { font-size: clamp(26px, 3.4vw, 48px); line-height: 1.05; }
+.gb-h3 { font-size: clamp(20px, 2vw, 26px); line-height: 1.2; letter-spacing: -.02em; }
+/* Het herkenningspunt: elke kop eindigt op één oranje punt. Als element
+   (<span class="gb-punt">) of automatisch met .gb-kop. */
+.gb-punt { display: inline-block; width: .16em; height: .16em; margin-left: .06em; border-radius: 50%; background: var(--gb-oranje); vertical-align: baseline; }
+.gb-kop::after { content: ""; display: inline-block; width: .16em; height: .16em; margin-left: .06em; border-radius: 50%; background: var(--gb-oranje); }
+
+/* ── 3 · knoppen, cirkelwoord, pijl ─────────────────────────────────── */
+/* Helemaal rond, drie hoogtes. Een oranje vlak draagt antraciet, nooit wit. */
+.gb-knop { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: var(--gb-knop); padding: 0 24px; border: 0; border-radius: 999px; font: 600 15px/1 var(--gb-sans); text-decoration: none; cursor: pointer; transition: background-color 300ms var(--gb-ease), color 300ms var(--gb-ease); }
+.gb-knop-klein { min-height: var(--gb-knop-klein); padding: 0 16px; font-size: 13px; }
+.gb-knop-groot { min-height: var(--gb-knop-groot); padding: 0 32px; font-size: 17px; }
+.gb-knop-oranje { background: var(--gb-oranje); color: var(--gb-zwart); }
+.gb-knop-oranje:hover { background: var(--gb-inkt); color: var(--gb-grond); }
+.gb-knop-lijn { background: transparent; color: var(--gb-inkt); box-shadow: inset 0 0 0 1px currentColor; }
+.gb-knop-lijn:hover { background: var(--gb-inkt); color: var(--gb-grond); }
+
+/* Cirkelwoord: een link als zin, met een dunne ronde oranje lijn om één woord
+   ("Meer over [mij] →"). Vult zich oranje bij aanwijzen. */
+.gb-cirkellink { display: inline-flex; align-items: center; gap: 10px; min-height: var(--gb-knop); padding: 4px 0; color: var(--gb-inkt); text-decoration: none; font: 600 clamp(20px, 15px + 1vw, 26px)/1.2 var(--gb-syne); letter-spacing: -.02em; }
+.gb-cirkel { display: inline-block; margin-left: .15em; padding: .12em .5em .16em; border: 1.5px solid var(--gb-oranje); border-radius: 999px; color: var(--gb-oranje); white-space: nowrap; transition: background-color 250ms, color 250ms; }
+:is(.gb-cirkellink, a:has(> .gb-cirkellink)):is(:hover, :focus-visible) .gb-cirkel { background: var(--gb-oranje); color: var(--gb-zwart); }
+.gb-pijl { width: .8em; height: .8em; flex: none; transition: translate 350ms var(--gb-ease); }
+a:is(:hover, :focus-visible) .gb-pijl { translate: 6px 0; }
+.gb-cirkellink:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; border-radius: 6px; }
+
+/* ── 4 · mozaïek-opening ────────────────────────────────────────────── */
+/* Drie rijen foto's op een schuin vlak (-12°), boven en onder naar rechts,
+   het midden naar links; witte kop met de oranje punt eroverheen. */
+.gb-mozaiek { position: relative; overflow: hidden; background: var(--gb-zwart); color: var(--gb-wit); --gb-inkt: var(--gb-wit); --gb-gedempt: color-mix(in srgb, var(--gb-wit) 75%, var(--gb-zwart)); }
+.gb-mozaiek-inhoud { position: relative; z-index: 2; padding-block: clamp(96px, 16vw, 200px) clamp(72px, 12vw, 160px); }
+.gb-mozaiek-beeld { position: absolute; inset: 0; z-index: 0; }
+.gb-mozaiek-beeld::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(32 32 32 / .9) 0%, rgb(32 32 32 / .55) 55%, rgb(32 32 32 / .25) 100%); }
+.gb-mozaiek-vlak { position: absolute; inset: -40% -35%; display: flex; flex-direction: column; justify-content: center; gap: 12px; transform: rotate(-12deg); }
+.gb-mozaiek-rij { flex: 1; min-height: 0; overflow: hidden; }
+.gb-mozaiek-band { display: flex; gap: 12px; height: 100%; width: max-content; animation: gb-naar-rechts 70s linear infinite; }
+.gb-mozaiek-rij:nth-child(2) .gb-mozaiek-band { animation-name: gb-naar-links; }
+.gb-mozaiek-band img { flex: none; height: 100%; width: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--gb-foto-hoek); }
+@keyframes gb-naar-links { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 6px)); } }
+@keyframes gb-naar-rechts { from { transform: translateX(calc(-50% - 6px)); } to { transform: translateX(0); } }
+@media (max-width: 767px) {
+  .gb-mozaiek-beeld::after { background: linear-gradient(180deg, rgb(32 32 32 / .5) 0%, rgb(32 32 32 / .78) 60%, rgb(32 32 32 / .9) 100%); }
+  .gb-mozaiek-vlak { inset: -30% -60%; gap: 8px; }
+  .gb-mozaiek-band { gap: 8px; animation-duration: 50s; }
+}
+
+/* ── 5 · dock, komeet, omhoog, menu ─────────────────────────────────── */
+/* Telefoon: glazen pil met drie pagina's, Menu en Omhoog; het actieve vak
+   draagt zijn naam. Desktop (≥1024px): één volle rij met icoon en naam per
+   vak en de oranje knop. De komeet loopt langs de rand. Menu klapt de pil
+   omhoog open; daarin ook Weergave. */
+body:has(.gb-dock) { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+.gb-dock { --z: #efeeea; --z60: rgb(239 238 234 / .62); --z20: rgb(239 238 234 / .2); --komeet-r: 32px; position: fixed; z-index: 95; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); translate: -50% 0; width: min(calc(100vw - 32px), 360px); color: var(--z); font-family: var(--gb-sans); border-radius: 32px; background: rgb(22 22 21 / .42); -webkit-backdrop-filter: blur(8px) saturate(1.6) brightness(.85); backdrop-filter: blur(8px) saturate(1.6) brightness(.85); box-shadow: inset 0 1px .5px 0 rgb(255 255 255 / .22), inset 0 -1px .5px 0 rgb(0 0 0 / .2), 0 10px 40px -12px rgb(0 0 0 / .45); transition: border-radius 600ms var(--gb-ease), background-color 400ms, width 500ms var(--gb-ease); }
+.gb-dock ul { margin: 0; padding: 0; list-style: none; }
+.gb-dock[data-open] { --komeet-r: 24px; width: calc(100vw - 16px); border-radius: 24px; background: rgb(22 22 21 / .92); -webkit-backdrop-filter: blur(24px) saturate(1.6) brightness(.8); backdrop-filter: blur(24px) saturate(1.6) brightness(.8); }
+html:not(.gb-donker) .gb-dock[data-open] { --z: #202020; --z60: rgb(32 32 32 / .62); --z20: rgb(32 32 32 / .14); background: rgb(246 245 241 / .95); box-shadow: inset 0 1px .5px 0 rgb(255 255 255 / .6), 0 10px 40px -12px rgb(0 0 0 / .35); }
+.gb-dock-scherm { position: fixed; inset: 0; z-index: 94; border: 0; padding: 0; background: rgb(0 0 0 / .35); opacity: 0; pointer-events: none; transition: opacity 400ms; }
+html.gb-dock-open .gb-dock-scherm { opacity: 1; pointer-events: auto; }
+.gb-vel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 600ms var(--gb-ease); }
+.gb-dock[data-open] .gb-vel { grid-template-rows: 1fr; }
+.gb-vel-binnen { min-height: 0; overflow: hidden; }
+.gb-vel-inhoud { display: grid; gap: 20px; max-height: calc(100svh - 120px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; padding: 24px 22px 8px; opacity: 0; transition: opacity 300ms; }
+.gb-dock[data-open] .gb-vel-inhoud { opacity: 1; transition-delay: 200ms; }
+.gb-vel-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--z20); }
+.gb-vel-top img { height: 16px; width: auto; }
+.gb-dock .gb-label { color: var(--z60); }
+.gb-dock[data-tab="menu"] .gb-tab-weergave, .gb-dock[data-tab="weergave"] .gb-tab-menu { display: none !important; }
+.gb-menu-link { display: grid; grid-template-columns: 44px 1fr; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--z20); color: inherit; text-decoration: none; }
+.gb-menu-link svg { width: 26px; height: 26px; color: var(--z60); }
+.gb-menu-naam { font: 700 clamp(28px, 8.4vw, 40px)/1.1 var(--gb-syne); letter-spacing: -.02em; color: var(--z60); transition: color 300ms, translate 500ms var(--gb-ease); }
+.gb-menu-link:is(:hover, [aria-current="page"]) :is(.gb-menu-naam, svg) { color: var(--z); }
+.gb-menu-link:hover .gb-menu-naam { translate: 8px 0; }
+.gb-familie { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gb-familie a { display: grid; gap: 2px; padding: 12px 14px; border-radius: var(--gb-kaart-hoek); background: color-mix(in srgb, var(--z) 7%, transparent); color: inherit; text-decoration: none; font: 700 15px/1.2 var(--gb-syne); }
+.gb-familie a span { font: 500 12px/1.3 var(--gb-sans); color: var(--z60); }
+.gb-familie a:hover { background: color-mix(in srgb, var(--z) 14%, transparent); }
+.gb-vel-voet { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 6px; }
+.gb-vel-voet .gb-knop { flex: 1; }
+.gb-rondknop { display: grid; place-items: center; flex: none; width: var(--gb-knop); height: var(--gb-knop); padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--z60); cursor: pointer; transition: background-color 300ms, color 300ms; }
+.gb-rondknop svg { width: 28px; height: 28px; }
+.gb-rondknop:hover { color: var(--z); background: color-mix(in srgb, var(--z) 8%, transparent); }
+.gb-rondknop[aria-pressed="true"] { background: var(--z); color: var(--gb-grond); }
+
+.gb-rij { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(5, 1fr); justify-items: center; padding: 8px !important; }
+.gb-vak { display: grid; place-items: center; width: var(--gb-knop); height: var(--gb-knop); padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--z); cursor: pointer; text-decoration: none; transition: background-color 500ms, color 500ms, width 500ms var(--gb-ease); }
+.gb-vak svg { width: 30px; height: 30px; }
+.gb-vak:hover:not([aria-current="page"]):not(:disabled) { background: color-mix(in srgb, var(--z) 10%, transparent); }
+.gb-vak[aria-current="page"] { display: flex; flex-direction: column; justify-content: center; gap: 1px; width: var(--gb-knop-groot); background: rgb(248 249 250 / .92); color: var(--gb-zwart); box-shadow: inset 0 1px .5px 0 rgb(255 255 255 / .3), inset 0 -1.5px .5px 0 rgb(0 0 0 / .3), 0 2px 5px 0 rgb(0 0 0 / .25); }
+.gb-vak[aria-current="page"] svg { width: 22px; height: 22px; }
+.gb-vak-naam { font: 600 9px/1 var(--gb-sans); letter-spacing: .02em; }
+.gb-vak:not([aria-current="page"]) .gb-vak-naam { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.gb-vak:focus-visible, .gb-menu-link:focus-visible, .gb-rondknop:focus-visible { outline: 2px solid var(--z); outline-offset: 2px; }
+.gb-menu .gb-kruis, .gb-dock[data-open] .gb-menu .gb-stippen { display: none; }
+.gb-dock[data-open] .gb-menu .gb-kruis { display: block; }
+/* Omhoog: bovenaan onzichtbaar (het vak blijft), na scrollen de oranje pil
+   met een ring die meeloopt met hoe ver je bent. */
+.gb-omhoog { position: relative; width: var(--gb-knop-groot); background: var(--gb-oranje); color: var(--gb-zwart); box-shadow: inset 0 1px .5px 0 rgb(255 255 255 / .35), inset 0 -1.5px .5px 0 rgb(0 0 0 / .25); }
+.gb-omhoog > svg:first-child { width: 22px; height: 22px; }
+.gb-omhoog:disabled { background: transparent; color: inherit; box-shadow: none; cursor: default; opacity: .5; }
+.gb-omhoog-ring { position: absolute; inset: 0; width: 100% !important; height: 100% !important; pointer-events: none; }
+.gb-omhoog-ring rect { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.gb-omhoog:disabled .gb-omhoog-ring { opacity: 0; }
+@supports (animation-timeline: scroll()) { .gb-omhoog-ring rect { animation: gb-ring linear both; animation-timeline: scroll(root); } }
+@keyframes gb-ring { to { stroke-dashoffset: 0; } }
+.gb-breed { display: none !important; }
+
+.gb-komeet { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.gb-komeet svg { display: block; overflow: visible; }
+.gb-komeet rect { rx: var(--komeet-r); ry: var(--komeet-r); fill: none; stroke: var(--gb-oranje); stroke-width: 1.5; animation: gb-komeet var(--komeet-duur, 6s) linear infinite; transition: rx .5s var(--gb-ease), ry .5s var(--gb-ease); }
+@keyframes gb-komeet { to { stroke-dashoffset: -1; } }
+
+@media (min-width: 1024px) {
+  body:has(.gb-dock) { padding-bottom: 120px; }
+  .gb-breed { display: flex !important; }
+  .gb-smal { display: none !important; }
+  .gb-komeet { --komeet-duur: 15s; }
+  .gb-dock, .gb-dock[data-open] { width: min(calc(100vw - 48px), calc(var(--gb-breedte) - 48px)); }
+  .gb-dock { background: rgb(22 22 21 / .82); -webkit-backdrop-filter: blur(20px) saturate(1.6) brightness(.8); backdrop-filter: blur(20px) saturate(1.6) brightness(.8); }
+  .gb-rij { display: flex; justify-content: space-between; align-items: center; gap: 4px; padding-inline: 12px !important; }
+  .gb-rij > li { display: flex; }
+  .gb-vak, .gb-vak[aria-current="page"] { width: auto; flex-direction: row; gap: 10px; padding-inline: 16px; }
+  .gb-vak:not(.gb-omhoog) { display: flex; align-items: center; }
+  .gb-vak svg, .gb-vak[aria-current="page"] svg { width: 22px; height: 22px; }
+  .gb-vak .gb-vak-naam, .gb-vak:not([aria-current="page"]) .gb-vak-naam { position: static; width: auto; height: auto; overflow: visible; clip: auto; font: 600 14px/1 var(--gb-sans); white-space: nowrap; }
+  .gb-vak.gb-hulp { background: var(--gb-oranje); color: var(--gb-zwart); padding-inline: 20px; }
+  .gb-vak.gb-hulp:hover { background: var(--gb-oranje) !important; filter: brightness(1.08); }
+  .gb-omhoog { width: var(--gb-knop-groot) !important; justify-content: center; }
+  .gb-vel-inhoud { padding: 28px 32px 12px; }
+  .gb-menu-lijst, .gb-vel-voet { display: none !important; }
+}
+
+/* ── 6 · weergave ───────────────────────────────────────────────────── */
+/* Dezelfde keuzes en dezelfde opslag (localStorage "gronn-weergave") op elke
+   site van de familie: wie op gronn.studio Donker kiest, ziet Atlas donker. */
+.gb-weergave { display: grid; gap: 16px; font-size: 14px; }
+.gb-wg-groep { margin: 0; padding: 0; border: 0; }
+.gb-wg-groep legend { padding: 0; margin-bottom: 10px; }
+.gb-pil { display: grid; grid-template-columns: repeat(var(--n), 1fr); padding: 3px; border: 1px solid var(--z20); border-radius: 999px; }
+.gb-pil label { position: relative; display: grid; place-items: center; min-height: var(--gb-knop-klein); border-radius: 999px; font-size: 13px; font-weight: 500; cursor: pointer; font-variant-numeric: tabular-nums; }
+.gb-pil input { position: absolute; opacity: 0; pointer-events: none; }
+.gb-pil label:has(:checked) { background: var(--z); color: var(--gb-grond); }
+html:not(.gb-donker) .gb-dock[data-open] .gb-pil label:has(:checked) { color: #efeeea; }
+.gb-pil label:has(:focus-visible) { outline: 2px solid var(--z); outline-offset: 2px; }
+.gb-wg-uitleg { margin: 8px 0 0; font-size: 12px; color: var(--z60); }
+.gb-schakel { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; border-top: 1px solid var(--z20); cursor: pointer; }
+.gb-schakel input { width: 20px; height: 20px; margin: 0; accent-color: var(--z); cursor: pointer; }
+.gb-herstel { justify-self: start; padding: 0; border: 0; border-bottom: 1px solid currentColor; background: none; color: var(--z); cursor: pointer; }
+@media (min-width: 1024px) {
+  .gb-weergave { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; align-items: start; }
+  .gb-schakelaars { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 32px; }
+}
+
+/* ── 7 · flapjes en sneltoetsen ─────────────────────────────────────── */
+/* Twee lipjes midden aan de rand, in het glas van het dock: rechts
+   Sneltoetsen, links de familie (op gronn.studio naar Atlas, op Atlas naar
+   gronn.studio). Alleen met muis of trackpad op een breed scherm. */
+.gb-flap { display: none; }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .gb-flap { position: fixed; z-index: 90; top: 50%; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 18px 11px; border: 0; cursor: pointer; color: #efeeea; text-decoration: none; background: rgb(22 22 21 / .82); -webkit-backdrop-filter: blur(20px) saturate(1.6) brightness(.8); backdrop-filter: blur(20px) saturate(1.6) brightness(.8); box-shadow: inset 0 1px .5px 0 rgb(255 255 255 / .22), 0 10px 40px -12px rgb(0 0 0 / .45); transition: translate 400ms var(--gb-ease), background-color 300ms; }
+  .gb-flap-rechts { right: 0; translate: 6px -50%; border-radius: 14px 0 0 14px; }
+  .gb-flap-links { left: 0; translate: -6px -50%; border-radius: 0 14px 14px 0; }
+  .gb-flap:hover, .gb-flap:focus-visible { translate: 0 -50%; background: rgb(22 22 21 / .94); }
+  .gb-flap:focus-visible { outline: 2px solid var(--gb-oranje); outline-offset: 3px; }
+  .gb-flap svg { width: 20px; height: 20px; color: var(--gb-oranje); }
+  .gb-flap-tekst { writing-mode: vertical-rl; font: 600 13px/1 var(--gb-sans); letter-spacing: .04em; }
+  .gb-flap-rechts .gb-flap-tekst { rotate: 180deg; }
+}
+html.gb-dock-open .gb-flap { display: none; }
+
+.gb-paneel { --p-grond: #f6f5f1; --p-inkt: #202020; --p-lijn: rgb(32 32 32 / .14); position: fixed; inset: 0 0 0 auto; margin: auto 16px auto auto; width: min(420px, calc(100vw - 32px)); max-height: calc(100svh - 32px); padding: 0; border: 0; border-radius: 20px; overflow-y: auto; overscroll-behavior: contain; color: var(--p-inkt); background: var(--p-grond); font-family: var(--gb-sans); box-shadow: 0 24px 80px -24px rgb(0 0 0 / .5); }
+html.gb-donker .gb-paneel { --p-grond: #202020; --p-inkt: #efeeea; --p-lijn: rgb(239 238 234 / .16); }
+.gb-paneel::backdrop { background: rgb(20 18 16 / .45); }
+.gb-paneel[open] { animation: gb-paneel-in 450ms var(--gb-ease); }
+@keyframes gb-paneel-in { from { translate: 40px 0; opacity: 0; } }
+.gb-paneel-binnen { display: grid; gap: 24px; padding: 24px 24px 20px; }
+.gb-paneel-kop { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--p-lijn); }
+.gb-paneel-kop h2 { margin: 0; font: 600 28px/1.1 var(--gb-syne); letter-spacing: -.03em; }
+.gb-paneel-sluit { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: inherit; cursor: pointer; }
+.gb-paneel-sluit:hover { background: var(--p-lijn); }
+.gb-paneel h3 { margin: 0 0 8px; font: 600 12px/1.4 var(--gb-sans); letter-spacing: .12em; text-transform: uppercase; opacity: .66; }
+.gb-toetslijst { display: grid; margin: 0; padding: 0; list-style: none; font: 500 15px/1.4 var(--gb-sans); }
+.gb-toetslijst li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; border-bottom: 1px solid var(--p-lijn); }
+.gb-toetsen { display: flex; gap: 4px; flex: none; }
+.gb-kbd { display: inline-grid; place-items: center; min-width: 28px; height: 26px; padding: 0 7px; border: 1px solid var(--p-lijn); border-bottom-width: 2px; border-radius: 7px; font: 600 12px/1 var(--gb-sans); background: color-mix(in srgb, var(--p-inkt) 5%, transparent); }
+.gb-paneel .gb-schakel { --z20: var(--p-lijn); --z: var(--p-inkt); border: 0; justify-content: flex-start; font-size: 15px; }
+
+/* ── 8 · donker, weergave-klassen, minder beweging ──────────────────── */
+/* Donker: antraciet als grond, verhoging is lichter, nooit zwart. */
+html.gb-donker { --gb-grond: var(--gb-zwart); --gb-inkt: var(--gb-wit); color-scheme: dark; }
+.gb-logo-donker, html.gb-donker .gb-logo-licht { display: none; }
+html.gb-donker .gb-logo-donker { display: block; }
+html.gb-tekst-1 :is(main, footer) { zoom: 1.15; }
+html.gb-tekst-2 :is(main, footer) { zoom: 1.3; }
+html.gb-tekst-3 :is(main, footer) { zoom: 1.5; }
+html.gb-contrast { --gb-gedempt: var(--gb-inkt); --gb-lijn: color-mix(in srgb, var(--gb-inkt) 60%, var(--gb-grond)); }
+html.gb-contrast .gb-dock { --z60: var(--z); }
+html.gb-onderstreep :is(main, footer) a { text-decoration: underline; text-underline-offset: 3px; }
+html.gb-stil *, html.gb-stil *::before, html.gb-stil *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+@media (prefers-reduced-motion: reduce) {
+  .gb-mozaiek-band, .gb-komeet rect, .gb-paneel[open] { animation: none !important; }
+  .gb-flap, .gb-cirkel, .gb-pijl, .gb-vel, .gb-dock { transition: none !important; }
+}
