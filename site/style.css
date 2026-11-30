@@ -345,6 +345,15 @@ html:not(.gb-donker) .foot{background:#ebe5d6}
 .impact-grid{max-width:1320px;padding-inline:var(--gut);box-sizing:border-box}
 .impact .fine.center{max-width:1320px;margin:28px auto 0;padding-inline:var(--gut);text-align:left}
 .join-copy .idx{display:block;margin-bottom:14px}
-/* middelste dockknop met het kleurverloop */
-.gb-vak.gb-spel{background:linear-gradient(110deg,#ffeb00,#7fd65a 35%,#2bb3e0 68%,#b04ad1)!important;color:#14291f!important;font-weight:700}
-.gb-vak.gb-spel:hover{filter:brightness(1.08)}
+/* hero-interactie */
+#forest3d{cursor:crosshair}
+.tip3d{position:absolute;z-index:5;pointer-events:none;padding:8px 14px;border-radius:14px;display:flex;flex-direction:column;gap:2px;transform:translateZ(0)}
+.tip3d b{font:700 1rem var(--display)}
+.tip3d .mono{font-size:.58rem;color:var(--dim)}
+.mijnboom{position:absolute;z-index:6;left:50%;top:96px;transform:translateX(-50%);width:min(420px,calc(100vw - 32px));padding:20px 22px;border-radius:22px;display:flex;flex-direction:column;gap:10px}
+.mijnboom h3{font-size:1.5rem}
+.mijnboom p{margin:0}
+.mijnboom .mono{color:var(--yellow)}
+.mijnboom .btn-glow{align-self:flex-start;padding:12px 20px;font-size:.88rem}
+.mb-sluit{position:absolute;top:10px;right:12px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.2);color:inherit;font-size:1.2rem;cursor:pointer}
+.mijnboom[hidden],.tip3d[hidden]{display:none}

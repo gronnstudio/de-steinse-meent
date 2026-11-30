@@ -242,6 +242,49 @@ if (renderer) {
   let visible = true;
   new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(film);
 
+  // ---------- interactie: ontdek soorten en plant je eigen boom ----------
+  const NAMEN = { hoog: ["Walnoot", "Tamme kastanje", "Hoogstam appel", "Hoogstam peer"], laag: ["Mispel", "Kweepeer", "Pruim", "Moerbei"], struik: ["Zwarte bes", "Honingbes", "Kruisbes", "Hazelaar"], kruid: ["Bosaardbei", "Daslook", "Munt", "Citroenmelisse"] };
+  const LAAG = { hoog: "Hoge boom", laag: "Lage boom", struik: "Struik", kruid: "Kruid" };
+  plants.forEach((P, i) => { const l = NAMEN[P.K.k]; P.naam = l[i % l.length]; P.g.traverse((o) => { o.userData.plant = P; }); });
+  const tip = document.createElement("div"); tip.className = "tip3d lg"; tip.hidden = true; film.querySelector(".film-stage").appendChild(tip);
+  const kaart = document.createElement("div"); kaart.className = "mijnboom lg"; kaart.hidden = true;
+  kaart.innerHTML = `<p class="mono">Jouw boom</p><h3>Een hoogstam appel</h3><p>Geplant in <b id="mbJaar">2027</b>. In 2040: <b>± 40 kg fruit per jaar</b> voor de buurt.</p><a class="btn-glow" href="#muur">Claim hem op de Meentmuur</a><button type="button" class="mb-sluit" aria-label="Sluiten">×</button>`;
+  film.querySelector(".film-stage").appendChild(kaart);
+  kaart.querySelector(".mb-sluit").addEventListener("click", () => (kaart.hidden = true));
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+  const raak = (ev) => { const r2 = cv.getBoundingClientRect(); ptr.set(((ev.clientX - r2.left) / r2.width) * 2 - 1, -((ev.clientY - r2.top) / r2.height) * 2 + 1); ray.setFromCamera(ptr, camera); };
+  const plantMeshes = []; plants.forEach((P) => P.g.traverse((o) => o.isMesh && plantMeshes.push(o)));
+  let mijn = null, mijnGroei = 0;
+  const goud = new THREE.MeshStandardMaterial({ color: 0x8fd16a, emissive: 0x6a4a00, emissiveIntensity: 0.35, roughness: 0.6 });
+  function plantMijn(pt) {
+    if (mijn) scene.remove(mijn);
+    mijn = new THREE.Group(); mijn.position.copy(pt);
+    const t = new THREE.Mesh(trunkGeo, trunkMat); t.scale.set(0.5, 1.7, 0.5); t.castShadow = true; mijn.add(t);
+    [[0, 0, 1], [-0.5, 0.15, 0.7], [0.5, 0.2, 0.7], [0, -0.3, 0.6]].forEach(([ox, oy, k], j) => { const b = new THREE.Mesh(blobGeo, goud); b.position.set(ox, 1.9 + oy, (j % 2 ? 0.3 : -0.2)); b.scale.setScalar(k * 1.05); b.castShadow = true; mijn.add(b); });
+    for (let j = 0; j < 9; j++) { const f = new THREE.Mesh(fruitGeo, fruitMats[0]); const a = j * 0.7; f.position.set(Math.cos(a) * 1, 1.9 + Math.sin(j * 1.3) * 0.6, Math.sin(a) * 1); f.scale.setScalar(1.4); mijn.add(f); }
+    const ring = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.25, 48), new THREE.MeshBasicMaterial({ color: 0xffeb00, transparent: true, opacity: 0.8, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.06; mijn.add(ring); mijn.userData.ring = ring;
+    mijn.scale.setScalar(0.001); scene.add(mijn); mijnGroei = 0;
+    kaart.querySelector("#mbJaar").textContent = Math.floor(2027 + prog * 13);
+    kaart.hidden = false;
+  }
+  let laatste = 0;
+  cv.addEventListener("pointermove", (ev) => {
+    const nu = performance.now(); if (nu - laatste < 60) return; laatste = nu;
+    raak(ev); const h = ray.intersectObjects(plantMeshes, false).find((x) => x.object.userData.plant && x.object.userData.plant.g.scale.x > 0.15);
+    if (h) { const P = h.object.userData.plant; tip.innerHTML = `<b>${P.naam}</b><span class="mono">${LAAG[P.K.k]}</span>`; tip.style.left = ev.clientX + 16 + "px"; tip.style.top = ev.clientY + 16 + "px"; tip.hidden = false; cv.style.cursor = "help"; }
+    else { tip.hidden = true; cv.style.cursor = "crosshair"; }
+  });
+  cv.addEventListener("pointerleave", () => (tip.hidden = true));
+  cv.addEventListener("click", (ev) => { raak(ev); const g = ray.intersectObject(ground)[0]; if (g && g.point.distanceTo(camera.position) < 40) plantMijn(g.point); });
+  const hooks = [(t) => {
+    if (!mijn) return;
+    mijnGroei = Math.min(1, mijnGroei + 0.02);
+    const s = 0.35 + 0.65 * (1 - Math.pow(1 - mijnGroei, 3)) * (0.5 + 0.5 * prog);
+    mijn.scale.setScalar(s);
+    mijn.userData.ring.material.opacity = 0.5 + 0.4 * Math.sin(t * 3);
+  }];
+
   function frame(now) {
     requestAnimationFrame(frame);
     if (!visible) return;
@@ -265,6 +308,7 @@ if (renderer) {
       if (!calm && gr > 0.2) P.g.rotation.z = Math.sin(t * 0.9 + P.sway) * 0.012 * gr;
       for (const f of P.extras) f.visible = f.userData.blossom ? gr > 0.55 && p < 0.8 : gr > 0.8;
     }
+    hooks.forEach((h) => h(t));
     // gras groeit mee en wordt voller
     const gg = 0.35 + smooth(p * 1.6) * 0.9;
     for (let i = 0; i < GRASS; i++) {
