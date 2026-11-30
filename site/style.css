@@ -6,7 +6,7 @@
   --purple:#6e1e82; --purple-hi:#b04ad1; --yellow:#ffeb00; --blue:#009ac8; --blue-hi:#38c6f4;
   --text:#eef3ee; --dim:#a7b8ad; --line:rgba(255,255,255,.12);
   --glass:rgba(255,255,255,.055); --glass-b:rgba(255,255,255,.14);
-  --display:"Syne",sans-serif; --body:"Montserrat",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  --display:"Bricolage Grotesque",sans-serif;--gb-syne:"Bricolage Grotesque",system-ui,sans-serif; --body:"Montserrat",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
   --gut:clamp(20px,4vw,64px); --r:22px;
   --gb-oranje:var(--purple);
 }
