@@ -345,3 +345,6 @@ html:not(.gb-donker) .foot{background:#ebe5d6}
 .impact-grid{max-width:1320px;padding-inline:var(--gut);box-sizing:border-box}
 .impact .fine.center{max-width:1320px;margin:28px auto 0;padding-inline:var(--gut);text-align:left}
 .join-copy .idx{display:block;margin-bottom:14px}
+/* middelste dockknop met het kleurverloop */
+.gb-vak.gb-spel{background:linear-gradient(110deg,#ffeb00,#7fd65a 35%,#2bb3e0 68%,#b04ad1)!important;color:#14291f!important;font-weight:700}
+.gb-vak.gb-spel:hover{filter:brightness(1.08)}

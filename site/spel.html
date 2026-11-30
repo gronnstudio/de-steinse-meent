@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Meent: het spel · De Steinse Meent</title>
+<meta name="theme-color" content="#07110c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Montserrat:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="backbone/backbone.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="spel.css">
+<script>
+window.GRONN_BACKBONE = {
+  site: "meent", taal: "nl",
+  logoLicht: "backbone/merk/woordmerk-primair-antraciet.svg", logoDonker: "backbone/merk/woordmerk-primair.svg",
+  dock: [{ naam: "Home", href: "index.html", ico: "home" }, { naam: "Meentmuur", href: "index.html#muur", ico: "schep" }, { naam: "Doe mee", href: "index.html#meedoen", ico: "persoon" }],
+  spel: { naam: "Speel", href: "spel.html" },
+  menu: [{ naam: "Home", href: "index.html", ico: "home" }, { naam: "De Meentmuur", href: "index.html#muur", ico: "schep" }, { naam: "Tijdlijn", href: "index.html#tijdlijn", ico: "kalender" }, { naam: "Doe mee", href: "index.html#meedoen", ico: "persoon" }],
+  knop: { naam: "Plant mee", href: "index.html#muur" }
+};
+</script>
+<script src="backbone/backbone.js"></script>
+</head>
+<body class="spel">
+<a class="gb-overslaan" href="#veld">Naar het speelveld</a>
+<canvas id="veld" tabindex="0" aria-label="Speelveld: een akker van 7 bij 7 vakken. Klik een vak om te planten."></canvas>
+
+<header class="top">
+  <a class="mark" href="index.html"><span class="mark-dot"></span>De Steinse Meent</a>
+  <p class="mono pill-live lg"><span class="blink"></span>Meent: het spel</p>
+</header>
+
+<div class="hudbar lg" role="status" aria-live="polite">
+  <div><span class="mono">Jaar</span><b id="hJaar">2027</b></div>
+  <div><span class="mono">Handen</span><b id="hHanden">8</b></div>
+  <div><span class="mono">Oogst totaal</span><b><span id="hOogst">0</span> kg</b></div>
+  <div><span class="mono">Meentleden</span><b id="hLeden">12</b></div>
+  <div><span class="mono">Bijen</span><b id="hBijen">0</b></div>
+</div>
+
+<aside class="kies lg" aria-label="Kies wat je plant">
+  <p class="mono">Plant</p>
+  <div id="soorten" role="radiogroup" aria-label="Soort"></div>
+  <p class="tip" id="tip">Tip: zet struiken en kruiden rond een fruitboom. Dan vormen ze een gilde.</p>
+  <button class="btn-glow volgend" id="volgend" type="button">Volgend jaar</button>
+</aside>
+
+<div class="toast lg" id="toast" role="alert" hidden></div>
+
+<div class="intro" id="intro">
+  <div class="intro-card lg">
+    <p class="mono eyebrow">Meent: het spel</p>
+    <h1 class="title-s">Plant het bos<br><span class="grad">van 2040.</span></h1>
+    <ul class="regels">
+      <li><b>Elk jaar krijg je handen</b>: de uren van je meentleden. Daarmee plant je.</li>
+      <li><b>Gilde</b>: een fruit- of notenboom met minstens twee verschillende soorten ernaast levert 50% meer op.</li>
+      <li><b>Stikstofbinders</b> laten alles ernaast een jaar sneller groeien.</li>
+      <li><b>Meer soorten</b> lokken meer bijen, en bijen verhogen de oogst.</li>
+      <li><b>Oogst</b> trekt nieuwe meentleden aan, en die geven je meer handen.</li>
+    </ul>
+    <button class="btn-glow" id="start" type="button">Begin in 2027</button>
+  </div>
+</div>
+
+<div class="intro" id="einde" hidden>
+  <div class="intro-card lg">
+    <p class="mono eyebrow">Stein, 2040</p>
+    <h2 class="title-s" id="rang">Bosbouwer</h2>
+    <dl class="eind" id="eindCijfers"></dl>
+    <p class="sub">In het echt begint het met 280 tegels van € 100. Plant jij mee?</p>
+    <div class="eind-knoppen"><a class="btn-glow" href="index.html#muur">Plant het echt</a><button class="knop-lijn" id="opnieuw" type="button">Nog een keer</button></div>
+  </div>
+</div>
+
+<script src="spel.js" type="module"></script>
+</body>
+</html>

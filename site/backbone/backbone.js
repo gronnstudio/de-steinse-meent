@@ -112,8 +112,8 @@ ${weergave}
 <div class="gb-vel-voet">${knop ? `<a class="gb-knop gb-knop-oranje gb-tab-menu" href="${knop.href}">${esc(knop.naam)}</a>` : "<span></span>"}<button type="button" class="gb-rondknop gb-palet" aria-pressed="false" aria-label="${T("Weergave", "Display")}" title="${T("Weergave", "Display")}">${PALET}</button></div>
 </div></div></div>
 <ul class="gb-rij">
-${dock.slice(0, 3).map((m) => `<li class="gb-smal"><a class="gb-vak" href="${m.href}"${cur(m.href)}>${ico(m.ico)}<span class="gb-vak-naam">${esc(m.naam)}</span></a></li>`).join("")}
-${menu.map((m) => `<li class="gb-breed"><a class="gb-vak" href="${m.href}"${cur(m.href)}>${ico(m.ico)}<span class="gb-vak-naam">${esc(m.naam)}</span></a></li>`).join("")}
+${(() => { const a = dock.slice(0, 3).map((m) => `<li class="gb-smal"><a class="gb-vak" href="${m.href}"${cur(m.href)}>${ico(m.ico)}<span class="gb-vak-naam">${esc(m.naam)}</span></a></li>`); if (C.spel) a.splice(1, 0, `<li class="gb-smal"><a class="gb-vak gb-spel" href="${C.spel.href}">${ico("plant")}<span class="gb-vak-naam">${esc(C.spel.naam)}</span></a></li>`); return a.join(""); })()}
+${(() => { const a = menu.map((m) => `<li class="gb-breed"><a class="gb-vak" href="${m.href}"${cur(m.href)}>${ico(m.ico)}<span class="gb-vak-naam">${esc(m.naam)}</span></a></li>`); if (C.spel) a.splice(Math.ceil(a.length / 2), 0, `<li class="gb-breed"><a class="gb-vak gb-spel" href="${C.spel.href}">${ico("plant")}<span class="gb-vak-naam">${esc(C.spel.naam)}</span></a></li>`); return a.join(""); })()}
 ${knop ? `<li class="gb-breed"><a class="gb-vak gb-hulp" href="${knop.href}"><span class="gb-vak-naam">${esc(knop.naam)}</span></a></li>` : ""}
 <li class="gb-smal"><button type="button" class="gb-vak gb-menu" aria-expanded="false" aria-controls="gb-vel">${STIPPEN}${ico("kruis", "gb-kruis")}<span class="gb-vak-naam">Menu</span></button></li>
 <li class="gb-breed"><button type="button" class="gb-vak gb-weergaveknop" aria-expanded="false" aria-controls="gb-vel" title="${T("Weergave", "Display")}">${PALET}<span class="gb-vh">${T("Weergave", "Display")}</span></button></li>
