@@ -336,3 +336,12 @@ html:not(.gb-donker) .eyebrow{color:#3c4a41}
 html:not(.gb-donker) .scroll-cue{color:#14291f;text-shadow:none}
 html:not(.gb-donker) .rail{background:rgba(20,41,31,.15)}
 html:not(.gb-donker) .foot{background:#ebe5d6}
+
+/* één linkerlijn voor alles */
+.sec-head{grid-template-columns:1fr;gap:14px}
+.sec-head .idx{grid-row:auto;padding-top:0}
+.sec-head .sub{grid-column:1}
+.impact{padding-inline:0}
+.impact-grid{max-width:1320px;padding-inline:var(--gut);box-sizing:border-box}
+.impact .fine.center{max-width:1320px;margin:28px auto 0;padding-inline:var(--gut);text-align:left}
+.join-copy .idx{display:block;margin-bottom:14px}
