@@ -43,15 +43,22 @@ if (renderer) {
   sun.position.set(-14, 9, -18);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 70 });
+  Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 80 });
   sun.shadow.bias = -0.0004;
-  scene.add(sun);
+  scene.add(sun, sun.target);
 
   // ---------- grond ----------
   const groundGeo = new THREE.PlaneGeometry(120, 120, 120, 120);
   groundGeo.rotateX(-Math.PI / 2);
   const gp = groundGeo.attributes.position;
-  const hill = (x, z) => Math.sin(x * 0.12) * 0.35 + Math.cos(z * 0.09 + 1) * 0.4 + Math.sin((x + z) * 0.05) * 0.6 + (z < -25 ? (-25 - z) * 0.12 : 0);
+  // twee poelen langs het pad en drie bloemenweides waar geen bomen staan
+  const POELEN = [{ x: 7.2, z: -13, r: 4.6 }, { x: -7, z: 6, r: 3.6 }];
+  const WEIDES = [{ x: -7.5, z: 15, r: 6.5 }, { x: 7.5, z: 1, r: 5.5 }, { x: -7, z: -22, r: 6.5 }, { x: 1, z: -41, r: 7 }];
+  const hill0 = (x, z) => Math.sin(x * 0.12) * 0.35 + Math.cos(z * 0.09 + 1) * 0.4 + Math.sin((x + z) * 0.05) * 0.6 + (z < -25 ? (-25 - z) * 0.12 : 0);
+  const kuil = (x, z) => POELEN.reduce((a, P) => a + 0.9 * Math.exp(-((x - P.x) ** 2 + (z - P.z) ** 2) / (P.r * P.r * 0.7)), 0);
+  const hill = (x, z) => hill0(x, z) - kuil(x, z);
+  const inPoel = (x, z, m = 0) => POELEN.some((P) => Math.hypot(x - P.x, z - P.z) < P.r + m);
+  const inWeide = (x, z) => WEIDES.some((W) => Math.hypot(x - W.x, z - W.z) < W.r);
   for (let i = 0; i < gp.count; i++) gp.setY(i, hill(gp.getX(i), gp.getZ(i)));
   groundGeo.computeVertexNormals();
   const groundMat = new THREE.MeshStandardMaterial({ color: 0x3b4a2a, roughness: 1 });
@@ -60,30 +67,84 @@ if (renderer) {
   scene.add(ground);
 
   // pad van houtsnippers
-  const pathPts = [[0, 14], [-1.5, 8], [1.2, 2], [-0.8, -4], [1.5, -10], [0, -16]].map(([x, z]) => new THREE.Vector3(x, 0, z));
+  const pathPts = [[0, 24], [-1.8, 17], [1.6, 10], [-1.2, 3], [1.8, -4], [-0.6, -11], [2.2, -18], [-1.4, -25], [0.4, -32], [0, -38]].map(([x, z]) => new THREE.Vector3(x, 0, z));
   const pathCurve = new THREE.CatmullRomCurve3(pathPts);
-  const pathGeo = new THREE.TubeGeometry(pathCurve, 80, 0.75, 6, false);
+  const pathGeo = new THREE.TubeGeometry(pathCurve, 220, 0.75, 6, false);
   pathGeo.scale(1, 0.02, 1);
   const pathMesh = new THREE.Mesh(pathGeo, new THREE.MeshStandardMaterial({ color: 0x9a7a52, roughness: 1 }));
   pathMesh.position.y = 0.08;
   pathMesh.receiveShadow = true;
   scene.add(pathMesh);
-  pathCurve.getPoints(60).forEach((p) => { p.y = hill(p.x, p.z) + 0.1; });
-  const nearPath = (x, z) => { let d = 1e9; for (let t = 0; t <= 1; t += 0.02) { const p = pathCurve.getPoint(t); d = Math.min(d, Math.hypot(p.x - x, p.z - z)); } return d; };
+    const nearPath = (x, z) => { let d = 1e9; for (let t = 0; t <= 1; t += 0.008) { const p = pathCurve.getPoint(t); d = Math.min(d, Math.hypot(p.x - x, p.z - z)); } return d; };
+
+  // minder planten op kleine schermen, zodat telefoons soepel blijven
+  const veel = innerWidth >= 700 ? 1 : 0.55;
+
+  const fruitGeoW = new THREE.SphereGeometry(0.09, 10, 8);
+  // ---------- water ----------
+  const waterMat = new THREE.MeshStandardMaterial({ color: 0x3f7f9a, roughness: 0.08, metalness: 0.35, transparent: true, opacity: 0.88 });
+  const waters = POELEN.map((P) => {
+    const geo = new THREE.CircleGeometry(P.r, 48), pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), a = Math.atan2(y, x), k = 1 + 0.12 * Math.sin(a * 3 + P.x) + 0.06 * Math.sin(a * 7); pos.setXY(i, x * k, y * k * 0.8); }
+    geo.rotateX(-Math.PI / 2);
+    const w = new THREE.Mesh(geo, waterMat);
+    w.position.set(P.x, hill0(P.x, P.z) - 0.35, P.z); w.receiveShadow = true; scene.add(w); return w;
+  });
+  // riet en lisdodde rond het water
+  const rietGeo = new THREE.ConeGeometry(0.03, 1.0, 3); rietGeo.translate(0, 0.5, 0);
+  const rietMat = new THREE.MeshStandardMaterial({ color: 0x7d8f3e, roughness: 0.9, side: THREE.DoubleSide });
+  const RIET = 420, riet = new THREE.InstancedMesh(rietGeo, rietMat, RIET), rietData = [];
+  for (let i = 0; i < RIET; i++) {
+    const P = POELEN[i % 2], a = rnd() * 6.28, d = P.r * (0.85 + rnd() * 0.35);
+    const x = P.x + Math.cos(a) * d, z = P.z + Math.sin(a) * d * 0.8;
+    if (nearPath(x, z) < 1.1) { rietData.push(null); continue; }
+    rietData.push({ x, z, y: hill(x, z), r: rnd() * 6.28, k: 0.6 + rnd() * 0.8, lean: (rnd() - 0.5) * 0.3 });
+  }
+  scene.add(riet);
+  // waterlelies
+  const lelieGeo = new THREE.CircleGeometry(0.28, 10); lelieGeo.rotateX(-Math.PI / 2);
+  const lelieMat = new THREE.MeshStandardMaterial({ color: 0x4f8a3a, roughness: 0.7 });
+  const lelieBloem = new THREE.MeshStandardMaterial({ color: 0xfff4f8, emissive: 0x332228, roughness: 0.5 });
+  const lelies = [];
+  POELEN.forEach((P, j) => { for (let i = 0; i < 10; i++) {
+    const a = rnd() * 6.28, d = rnd() * P.r * 0.6, l = new THREE.Mesh(lelieGeo, lelieMat);
+    l.position.set(P.x + Math.cos(a) * d, waters[j].position.y + 0.02, P.z + Math.sin(a) * d * 0.8);
+    if (i % 3 === 0) { const b = new THREE.Mesh(fruitGeoW, lelieBloem); b.position.y = 0.05; b.scale.set(1.3, 0.8, 1.3); l.add(b); }
+    l.scale.setScalar(0.001); scene.add(l); lelies.push(l);
+  } });
 
   // ---------- gras (instanced) ----------
   const bladeGeo = new THREE.ConeGeometry(0.035, 0.32, 3, 1);
   bladeGeo.translate(0, 0.16, 0);
   const grassMat = new THREE.MeshStandardMaterial({ color: 0x6f8f3c, side: THREE.DoubleSide, roughness: 0.9 });
-  const GRASS = 9000;
+  const GRASS = Math.round(16000 * veel);
   const grass = new THREE.InstancedMesh(bladeGeo, grassMat, GRASS);
   const grassData = [];
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3(), e = new THREE.Euler();
   for (let i = 0; i < GRASS; i++) {
-    const x = (rnd() - 0.5) * 50, z = (rnd() - 0.5) * 50 - 2;
+    let x = (rnd() - 0.5) * 46, z = 28 - rnd() * 72;
+    if (inPoel(x, z, -0.6)) { x += 12; }
     grassData.push({ x, z, y: hill(x, z), r: rnd() * 6.28, k: 0.6 + rnd() * 0.9, lean: (rnd() - 0.5) * 0.5 });
   }
   scene.add(grass);
+
+  // ---------- bloemenweides (instanced) ----------
+  const bloemGeo = new THREE.IcosahedronGeometry(0.075, 0); bloemGeo.translate(0, 0.42, 0);
+  const steelGeo = new THREE.CylinderGeometry(0.008, 0.01, 0.42, 3); steelGeo.translate(0, 0.21, 0);
+  const bloemMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, emissive: 0x111111 });
+  const BLOEM = Math.round(5200 * veel);
+  const bloem = new THREE.InstancedMesh(bloemGeo, bloemMat, BLOEM), steel = new THREE.InstancedMesh(steelGeo, grassMat, BLOEM);
+  const KLEUR = [0xffd23a, 0xffeb00, 0xb04ad1, 0x8a5ae0, 0xffffff, 0x4fa8e8, 0xff7a5a, 0xf2a0c8].map((c) => new THREE.Color(c));
+  const bloemData = [];
+  for (let i = 0; i < BLOEM; i++) {
+    let x, z;
+    if (i % 5) { const W = WEIDES[i % WEIDES.length], a = rnd() * 6.28, d = Math.sqrt(rnd()) * W.r; x = W.x + Math.cos(a) * d; z = W.z + Math.sin(a) * d; }
+    else { x = (rnd() - 0.5) * 40; z = 26 - rnd() * 68; }
+    if (inPoel(x, z, 0.3) || nearPath(x, z) < 0.8) { x = 30; z = 60; } // buiten beeld
+    bloemData.push({ x, z, y: hill(x, z), k: 0.7 + rnd() * 0.7, r: rnd() * 6.28, at: 0.1 + rnd() * 0.25 });
+    bloem.setColorAt(i, KLEUR[Math.floor(rnd() * KLEUR.length)]);
+  }
+  scene.add(bloem, steel);
 
   // ---------- bomen: zachte, organische kruinen ----------
   const blobGeo = (() => {
@@ -104,19 +165,26 @@ if (renderer) {
   const fruitGeo = new THREE.SphereGeometry(0.07, 10, 8);
 
   const KINDS = [
-    { k: "hoog", n: 16, h: [4.5, 6.5], r: [1.6, 2.2], start: 0.06, mat: 0.85, trunk: true },
-    { k: "laag", n: 28, h: [2.4, 3.4], r: [1.0, 1.4], start: 0.07, mat: 0.6, trunk: true, fruit: true },
-    { k: "struik", n: 60, h: [0.8, 1.3], r: [0.55, 0.8], start: 0.08, mat: 0.35, fruit: true },
-    { k: "kruid", n: 140, h: [0.2, 0.4], r: [0.18, 0.32], start: 0.09, mat: 0.18 },
+    { k: "hoog", n: 46, h: [6, 9], r: [1.9, 2.7], start: 0.06, mat: 0.85, trunk: true, clear: 4, gap: 4.5 },
+    { k: "laag", n: 80, h: [2.6, 3.6], r: [1.0, 1.4], start: 0.07, mat: 0.6, trunk: true, fruit: true, clear: 2.8 },
+    { k: "struik", n: 170, h: [0.8, 1.4], r: [0.55, 0.85], start: 0.08, mat: 0.35, fruit: true, clear: 1.5 },
+    { k: "kruid", n: 320, h: [0.2, 0.4], r: [0.18, 0.32], start: 0.09, mat: 0.18, clear: 0.95 },
   ];
   const plants = [];
   for (const K of KINDS) {
     let placed = 0, tries = 0;
-    while (placed < K.n && tries++ < 4000) {
-      const x = (rnd() - 0.5) * 34, z = (rnd() - 0.5) * 36 - 2;
-      const clear = K.k === "kruid" ? 0.9 : K.k === "struik" ? 1.3 : 2.4;
-      if (nearPath(x, z) < clear) continue;
-      if (K.k === "hoog" && plants.some((p) => p.K.k === "hoog" && Math.hypot(p.x - x, p.z - z) < 5)) continue;
+    const N = Math.round(K.n * veel);
+    while (placed < N && tries++ < 6000) {
+      // twee op de drie planten langs het pad, de rest verspreid: zo loop je er echt tussendoor
+      let x, z;
+      if (rnd() < 0.66) {
+        const u = rnd(), pt = pathCurve.getPoint(u), tg = pathCurve.getTangent(u), side = rnd() < 0.5 ? -1 : 1, off = K.clear + rnd() * 7;
+        x = pt.x - tg.z * side * off; z = pt.z + tg.x * side * off;
+      } else { x = (rnd() - 0.5) * 40; z = 26 - rnd() * 68; }
+      if (nearPath(x, z) < K.clear) continue;
+      if (inPoel(x, z, K.trunk ? 2 : 0.6)) continue;
+      if (K.trunk && (inWeide(x, z) || (z < -34 && Math.abs(x - 1) < 7))) continue; // vrij zicht vanaf de uitkijkheuvel
+      if (K.gap && plants.some((p) => p.K.k === K.k && Math.hypot(p.x - x, p.z - z) < K.gap)) continue;
       const g = new THREE.Group();
       g.position.set(x, hill(x, z), z);
       g.rotation.y = rnd() * 6.28;
@@ -154,25 +222,52 @@ if (renderer) {
   }
 
   // ---------- bijen en vuurvliegjes ----------
-  const BEES = 260;
+  const BEES = Math.round(420 * veel);
   const beeGeo = new THREE.BufferGeometry();
   const beePos = new Float32Array(BEES * 3), beeSeed = [];
-  for (let i = 0; i < BEES; i++) beeSeed.push([(rnd() - 0.5) * 30, 0.3 + rnd() * 2.2, (rnd() - 0.5) * 30 - 2, rnd() * 6.28, 0.4 + rnd()]);
+  for (let i = 0; i < BEES; i++) beeSeed.push([(rnd() - 0.5) * 24, 0.3 + rnd() * 2.2, 24 - rnd() * 62, rnd() * 6.28, 0.4 + rnd()]);
   beeGeo.setAttribute("position", new THREE.BufferAttribute(beePos, 3));
   const dot = document.createElement("canvas"); dot.width = dot.height = 32; { const c = dot.getContext("2d"), gr = c.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = gr; c.fillRect(0, 0, 32, 32); }
   const beeMat = new THREE.PointsMaterial({ map: new THREE.CanvasTexture(dot), color: 0xffeb00, size: 0.12, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
   const bees = new THREE.Points(beeGeo, beeMat);
   scene.add(bees);
 
-  // ---------- camerapad ----------
-  const camCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(2, 9, 26), new THREE.Vector3(-1, 4.5, 16), new THREE.Vector3(1.2, 2.4, 8),
-    new THREE.Vector3(-0.6, 1.8, 1), new THREE.Vector3(1.2, 2.0, -6), new THREE.Vector3(0, 7, -14),
-  ]);
-  const lookCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 1.2, 4), new THREE.Vector3(-0.5, 1.6, -2),
-    new THREE.Vector3(0.5, 2.2, -8), new THREE.Vector3(0, 3, -16), new THREE.Vector3(0, 1.5, -2),
-  ]);
+  // ---------- camerapad: van overzicht naar een wandeling over het pad ----------
+  // 0–0,12: vanaf de rand omlaag naar het begin van het pad. 0,12–0,9: op ooghoogte lopen.
+  // 0,9–1: de heuvel op en omkijken over het bos.
+  const OOG = 1.65, IN = 0.12, UIT = 0.9;
+  const padY = (u, h = OOG) => { const pt = pathCurve.getPoint(clamp(u)); pt.y = hill(pt.x, pt.z) + h; return pt; };
+  const start = new THREE.Vector3(3, 8, 36), startLook = new THREE.Vector3(0, 1, 8);
+  const eind = new THREE.Vector3(2, 0, -47); eind.y = hill(eind.x, eind.z) + 12;
+  const eindLook = new THREE.Vector3(0, 0, -6);
+  const tA = new THREE.Vector3(), tB = new THREE.Vector3();
+  function cameraOp(p, t, calm) {
+    if (p < IN) {
+      const k = smooth(p / IN);
+      camera.position.lerpVectors(start, padY(0), k);
+      look.lerpVectors(startLook, padY(0.05), k);
+    } else if (p < UIT) {
+      const u = (p - IN) / (UIT - IN);
+      camera.position.copy(padY(u));
+      look.copy(padY(u + 0.035));
+      // rondkijken: links, rechts, en rond 2035 omhoog naar het kronendak
+      const kijk = Math.sin(u * 17) * 1.4, op = Math.sin(clamp((p - 0.55) / 0.2) * Math.PI) * 1.3;
+      const tg = pathCurve.getTangent(clamp(u));
+      look.x += -tg.z * kijk; look.z += tg.x * kijk; look.y += op;
+      if (!calm) camera.position.y += Math.abs(Math.sin(u * 140)) * 0.05; // stappen
+    } else {
+      const k = smooth((p - UIT) / (1 - UIT));
+      tA.copy(padY(1)); tB.copy(padY(1.035));
+      camera.position.lerpVectors(tA, eind, k);
+      look.lerpVectors(tB, eindLook, k);
+    }
+    if (!calm) { // de muis draait je hoofd een beetje
+      tA.subVectors(look, camera.position).normalize();
+      look.x += -tA.z * mx * 3; look.z += tA.x * mx * 3; look.y += -my * 1.5;
+      camera.position.y += Math.sin(t * 0.5) * 0.02;
+    }
+    camera.lookAt(look);
+  }
 
   // ---------- kleuren per tijd ----------
   const C = (h) => new THREE.Color(h);
@@ -295,10 +390,9 @@ if (renderer) {
     ui(p);
 
     // camera
-    camCurve.getPoint(p, camera.position);
-    lookCurve.getPoint(p, look);
-    if (!calm) { camera.position.x += mx * 0.8; camera.position.y += -my * 0.4 + Math.sin(t * 0.5) * 0.04; }
-    camera.lookAt(look);
+    cameraOp(p, t, calm);
+    // de zon en zijn schaduwen lopen met je mee
+    sun.position.add(camera.position); sun.target.position.copy(camera.position); sun.target.updateMatrixWorld();
 
     // groei
     for (const P of plants) {
@@ -318,6 +412,24 @@ if (renderer) {
       grass.setMatrixAt(i, m4.compose(v, q, s));
     }
     grass.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i < BLOEM; i++) {
+      const d = bloemData[i], g2 = smooth((p - d.at) / 0.25) * d.k;
+      e.set(calm ? 0 : Math.sin(t * 1.2 + d.x * 0.7) * 0.1, d.r, 0);
+      q.setFromEuler(e); v.set(d.x, d.y, d.z); s.setScalar(Math.max(0.001, g2));
+      m4.compose(v, q, s); bloem.setMatrixAt(i, m4); steel.setMatrixAt(i, m4);
+    }
+    bloem.instanceMatrix.needsUpdate = steel.instanceMatrix.needsUpdate = true;
+    const rg = 0.3 + smooth((p - 0.05) / 0.4) * 0.8;
+    for (let i = 0; i < RIET; i++) {
+      const d = rietData[i]; if (!d) { riet.setMatrixAt(i, m4.makeScale(0, 0, 0)); continue; }
+      e.set(d.lean + (calm ? 0 : Math.sin(t + d.x) * 0.05), d.r, 0);
+      q.setFromEuler(e); v.set(d.x, d.y, d.z); s.set(1, d.k * rg, 1);
+      riet.setMatrixAt(i, m4.compose(v, q, s));
+    }
+    riet.instanceMatrix.needsUpdate = true;
+    const lg = smooth((p - 0.2) / 0.3);
+    lelies.forEach((l) => l.scale.setScalar(Math.max(0.001, lg)));
+    if (!calm) waters.forEach((w, j) => (w.position.y = hill0(POELEN[j].x, POELEN[j].z) - 0.35 + Math.sin(t * 0.8 + j) * 0.012));
     grassMat.color.setHSL(0.24 - p * 0.02, 0.45 + p * 0.1, 0.28 + p * 0.06);
 
     // bijen
