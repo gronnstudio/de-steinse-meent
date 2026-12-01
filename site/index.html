@@ -52,34 +52,24 @@ window.GRONN_BACKBONE = {
 
 <main id="main">
 
-<section class="film" id="top" aria-label="Scrollfilm: het bos groeit van 2027 tot 2040">
+<section class="film" id="top" aria-label="Scrollfilm: de Meent groeit van 2027 tot 2040">
   <div class="film-stage">
-    <canvas id="forest3d" aria-hidden="true"></canvas>
+    <canvas id="forest3d" aria-hidden="true" tabindex="-1"></canvas>
     <div class="film-fallback" aria-hidden="true"></div>
-    <div class="film-vignette" aria-hidden="true"></div>
     <div class="film-copy">
       <p class="mono eyebrow">Stichting De Steinse Meent · Stein, Zuid-Limburg</p>
       <h1 class="title"><span class="t-line">Stein,</span> <span class="t-line year-big"><span id="yearBig">2027</span>.</span></h1>
       <div class="captions" aria-live="polite">
-        <p class="cap" data-at="0"><span class="mono">2027</span>Een leeg veld aan de rand van Stein. Scroll, en kijk wat er gebeurt als we samen planten.</p>
-        <p class="cap" data-at="0.16"><span class="mono">november 2027</span>Honderden handen planten op één dag 2.500 bomen, struiken en kruiden.</p>
-        <p class="cap" data-at="0.38"><span class="mono">2030</span>De eerste echte oogst: bessen, bosaardbeien en de eerste appels.</p>
-        <p class="cap" data-at="0.5"><span class="mono">2032</span>Over het snipperpad: langs het leercentrum, de poel en het amfitheater, door de bloemenweide naar de kas.</p>
-        <p class="cap" data-at="0.62"><span class="mono">2035</span>Het kronendak sluit. Onder je voeten leeft de bodem weer.</p>
-        <p class="cap" data-at="0.9"><span class="mono">2040</span>Een bos van Stein. Open voor iedereen, gegroeid uit wat wij vandaag planten.</p>
+        <p class="cap" data-at="0"><span class="mono">2027</span>Een leeg veld aan de rand van Stein.</p>
+        <p class="cap" data-at="0.22"><span class="mono">november 2027</span>Op één plantdag zetten we samen 2.500 bomen, struiken en kruiden.</p>
+        <p class="cap" data-at="0.5"><span class="mono">2032</span>Een leercentrum, een poel, een amfitheater en een kas.</p>
+        <p class="cap" data-at="0.8"><span class="mono">2040</span>Een bos van Stein, open voor iedereen.</p>
       </div>
+      <a class="btn-glow film-cta" href="#meedoen">Word meentlid</a>
     </div>
-    <div class="hud lg" role="group" aria-label="Het bos in cijfers">
-      <dl class="live">
-        <div><dt>Soorten</dt><dd id="sSoorten">0</dd></div>
-        <div><dt>Oogst / jaar</dt><dd><span id="sOogst">0</span> kg</dd></div>
-        <div><dt>Meentleden</dt><dd id="sLeden">0</dd></div>
-        <div><dt>CO₂ vastgelegd</dt><dd><span id="sCo2">0</span> t</dd></div>
-      </dl>
-      <p class="mono fine">Indicatieve schattingen · ±0,75 ha</p>
-    </div>
-    <div class="rail" aria-hidden="true"><i id="railFill"></i><span>2027</span><span>2030</span><span>2035</span><span>2040</span></div>
-    <p class="scroll-cue mono" id="scrollCue">scroll om het bos te laten groeien · klik om je eigen boom te planten</p>
+    <p class="scroll-cue mono" id="scrollCue">scroll · sleep om te draaien · klik om een boom te planten</p>
+    <button type="button" class="rij-knop lg" id="rijKnop" aria-pressed="false">Rij zelf rond</button>
+    <p class="rij-hint mono" aria-live="polite">Rijden met de pijltjes of WASD · op de telefoon: sleep over het scherm · Esc om te stoppen</p>
   </div>
 </section>
 
