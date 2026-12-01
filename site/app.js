@@ -121,9 +121,37 @@ budget.forEach(([n, v, c]) => {
 });
 const tt = document.createElement("div"); tt.innerHTML = `<span><b>Totaal</b> · ${Math.round(9000 / total * 100)}% gaat direct de grond in</span><b>${eur(total)}</b>`; leg.appendChild(tt);
 
-// ================= FORMULIER (voorbeeld) =================
-$("#joinForm").addEventListener("submit", (e) => {
+// ================= FORMULIER =================
+// Verstuurt rechtstreeks vanuit de browser naar FormSubmit (zoals gronn.studio);
+// lukt dat niet, dan valt het terug op een gewone mail.
+const form = $("#joinForm"), msg = $("#formMsg");
+form.addEventListener("submit", async (e) => {
   e.preventDefault();
-  $("#formMsg").textContent = "Bedankt! Dit is nog een voorbeeld: je aanmelding is niet verstuurd.";
+  if (form._honey.value) return;
+  const btn = form.querySelector("button");
+  btn.disabled = true;
+  msg.textContent = "Versturen…";
+  const data = Object.fromEntries(new FormData(form));
+  try {
+    const r = await fetch("https://formsubmit.co/ajax/hello@gronn.studio", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(data),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.success === false || j.success === "false") throw new Error(j.message || r.status);
+    form.reset();
+    msg.textContent = "Bedankt! Je staat op de lijst. Je hoort van ons zodra de crowdfunding opent.";
+  } catch {
+    const body = `Naam: ${data.naam}\nE-mail: ${data.email}\nIk wil: ${data.rol}`;
+    msg.innerHTML = "";
+    msg.append("Versturen lukte niet. ");
+    const a = document.createElement("a");
+    a.href = `mailto:hello@gronn.studio?subject=${encodeURIComponent("Aanmelding De Steinse Meent")}&body=${encodeURIComponent(body)}`;
+    a.textContent = "Stuur je aanmelding per mail";
+    msg.append(a, ".");
+  } finally {
+    btn.disabled = false;
+  }
 });
 })();
