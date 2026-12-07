@@ -242,7 +242,7 @@ if (renderer) {
       bomen.push({ soort: "laag", x, z, r: 0.85, h: 1.1, kleur: pick(["#6e9c3c", "#5f8f3a", "#82a841", "#e58aa8"]), start: 0.16 + rnd() * 0.08, dur: 0.4, naam: pick(["Hoogstam appel", "Hoogstam peer", "Kers"]) });
     }
   }
-  for (const [soort, aantal] of [["hoog", 110], ["laag", 150], ["struik", 300]]) {
+  for (const [soort, aantal] of [["hoog", 50], ["laag", 70], ["struik", 140]]) {
     const K = SOORTEN[soort];
     for (let i = 0, n = 0; n < aantal && i < 20000; i++) {
       const a = rnd() * 6.3, r0 = Math.sqrt(rnd()) * R, x = Math.cos(a) * r0, z = Math.sin(a) * r0, r = mix(K.r[0], K.r[1], rnd());
@@ -718,7 +718,7 @@ if (renderer) {
     chassis.quaternion.vmult(new CANNON.Vec3(0, 0, 1), vooruit);
     const snel = chassis.velocity.dot(vooruit);
     stuurHoek += (stuur * mix(0.6, 0.32, clamp(Math.abs(snel) / 10)) - stuurHoek) * Math.min(1, dt * 10);
-    const max = inWater ? 4 : 11, kracht = Math.abs(snel) > max && Math.sign(snel) === gas ? 0 : gas * (gas < 0 && snel > 0.5 ? 0 : 520) * (inWater ? 0.6 : 1);
+    const max = inWater ? 3 : 6, kracht = Math.abs(snel) > max && Math.sign(snel) === gas ? 0 : gas * (gas < 0 && snel > 0.5 ? 0 : 380) * (inWater ? 0.6 : 1);
     auto.applyEngineForce(-kracht, 2); auto.applyEngineForce(-kracht, 3); // in cannon duwt een negatieve kracht vooruit
     auto.setSteeringValue(stuurHoek, 0); auto.setSteeringValue(stuurHoek, 1);
     const rem = gas < 0 && snel > 0.5 ? 6 : gas === 0 ? (spelen ? 1.2 : 4) : 0;
