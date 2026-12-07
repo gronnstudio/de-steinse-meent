@@ -4,3 +4,9 @@ Thumbs.db
 ~$*
 node_modules/
 sl.txt
+
+# lokale kopie van Bruno's motor (gepauzeerd); alleen onze generator wordt bewaard
+/wereld/*
+!/wereld/scripts/
+/wereld/scripts/*
+!/wereld/scripts/meent/
