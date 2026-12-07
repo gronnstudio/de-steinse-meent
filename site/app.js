@@ -8,14 +8,15 @@ const eur = (n) => "€ " + Math.round(n).toLocaleString("nl-NL");
 let seed = 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
 
 // ================= TOPBALK =================
-const top = $(".top");
-addEventListener("scroll", () => top.classList.toggle("scrolled", scrollY > 60), { passive: true });
+const kop = $(".kop");
+if (kop) addEventListener("scroll", () => kop.classList.toggle("scrolled", scrollY > 8), { passive: true });
 
 // ================= VOOR / NA =================
 const cmp = $("#compare"), cr = $("#cmpRange");
-cr.addEventListener("input", () => cmp.style.setProperty("--pos", cr.value + "%"));
+if (cr) cr.addEventListener("input", () => cmp.style.setProperty("--pos", cr.value + "%"));
 
 // ================= MEENTMUUR =================
+if ($("#grid")) {
 const TIERS = [
   { id: "zaad", amt: 25, ic: "🌱", t: "Zaadje", d: "Een bodembedekker of kruid. Samen met drie anderen vul je een tegel.", soort: "Bosaardbei en daslook", zone: "B", winst: "een tapijt van bosaardbeien", tree: .25 },
   { id: "struik", amt: 50, ic: "🫐", t: "Bessenstruik", d: "Een struik vol bessen op ooghoogte. Een halve tegel.", soort: "Zwarte bes of honingbes", zone: "B", winst: "± 4 kg bessen per jaar", tree: .45 },
@@ -90,6 +91,7 @@ function deedTree(size, id) {
 }
 function bl(x, y, r, c) { const g = dx.createRadialGradient(x - r * .3, y - r * .3, r * .1, x, y, r); g.addColorStop(0, "#6fae55"); g.addColorStop(1, c); dx.fillStyle = g; dx.beginPath(); dx.arc(x, y, r, 0, 6.3); dx.fill(); }
 choose(100);
+}
 
 // ================= IMPACT TELLERS + REVEAL =================
 const io = new IntersectionObserver((es) => es.forEach((e) => {
@@ -113,6 +115,7 @@ const budget = [
 ];
 const total = budget.reduce((a, b) => a + b[1], 0);
 const bar = $("#budgetBar"), leg = $("#budgetLegend");
+if (bar) {
 budget.forEach(([n, v, c]) => {
   const d = document.createElement("div"); d.style.flex = v; d.style.background = c; d.title = `${n}: ${eur(v)}`;
   const l = document.createElement("div"); l.innerHTML = `<span><i style="background:${c}"></i>${n}</span><b>${eur(v)}</b>`;
@@ -120,12 +123,13 @@ budget.forEach(([n, v, c]) => {
   bar.appendChild(d); leg.appendChild(l);
 });
 const tt = document.createElement("div"); tt.innerHTML = `<span><b>Totaal</b> · ${Math.round(9000 / total * 100)}% gaat direct de grond in</span><b>${eur(total)}</b>`; leg.appendChild(tt);
+}
 
 // ================= FORMULIER =================
 // Verstuurt rechtstreeks vanuit de browser naar FormSubmit (zoals gronn.studio);
 // lukt dat niet, dan valt het terug op een gewone mail.
 const form = $("#joinForm"), msg = $("#formMsg");
-form.addEventListener("submit", async (e) => {
+if (form) form.addEventListener("submit", async (e) => {
   e.preventDefault();
   if (form._honey.value) return;
   const btn = form.querySelector("button");

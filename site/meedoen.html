@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Doe mee · De Steinse Meent</title>
+<meta name="description" content="Wees erbij vanaf de eerste boom: meld je aan voor De Steinse Meent.">
+<meta name="theme-color" content="#07110c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Montserrat:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="backbone/backbone.css">
+<link rel="stylesheet" href="style.css">
+<script>window.GRONN_BACKBONE = { site: "meent", taal: "nl", dock: false };</script>
+<script src="backbone/backbone.js"></script>
+</head>
+<body class="is-pagina">
+<a class="gb-overslaan" href="#main">Naar de inhoud</a>
+<header class="kop">
+  <a class="merk" href="./">De Steinse Meent</a>
+  <nav class="hoofdmenu" aria-label="Hoofdmenu"><a href="plan.html">Het plan</a><a href="meentmuur.html">De Meentmuur</a><a href="geld.html">Geld</a><a href="meedoen.html" aria-current="page">Doe mee</a><a class="knop knop-klein" href="meentmuur.html">Plant mee</a></nav>
+  <details class="telmenu"><summary>Menu</summary><nav aria-label="Menu"><a href="plan.html">Het plan</a><a href="meentmuur.html">De Meentmuur</a><a href="geld.html">Geld</a><a href="meedoen.html" aria-current="page">Doe mee</a><a class="knop" href="meentmuur.html">Plant mee</a></nav></details>
+</header>
+<main id="main" class="pagina">
+<section class="sec join" id="meedoen">
+  <div class="join-copy">
+    <h2>Wees erbij vanaf de eerste boom.</h2>
+    <p class="sub">Laat je gegevens achter. Je krijgt als eerste de link als de crowdfunding opent, en een uitnodiging voor de aanplantdag.</p>
+    <ul class="chips">
+      <li>Meentlid worden</li><li>Kernteam of bestuur</li><li>School of zorgpartner</li><li>Grond aanbieden</li><li>Bedrijf of sponsor</li>
+    </ul>
+  </div>
+  <form class="form" id="joinForm" action="https://formsubmit.co/hello@gronn.studio" method="POST">
+    <input type="hidden" name="_subject" value="Aanmelding De Steinse Meent">
+    <input type="hidden" name="_template" value="table">
+    <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label>Naam<input type="text" name="naam" required autocomplete="name"></label>
+    <label>E-mail<input name="email" type="email" required autocomplete="email"></label>
+    <label>Ik wil
+      <select name="rol" id="rolSel"><option>een tegel claimen bij de lancering</option><option>meentlid worden</option><option>in het kernteam of bestuur</option><option>als school of zorgpartner meedoen</option><option>grond aanbieden</option><option>sponsoren als bedrijf</option></select>
+    </label>
+    <button class="knop" type="submit">Zet me op de lijst</button>
+    <p class="mono fine" id="formMsg" aria-live="polite">We gebruiken je gegevens alleen om je over De Steinse Meent te mailen. Afmelden kan altijd.</p>
+  </form>
+</section>
+</main>
+<footer class="voet">
+  <div class="rand">
+    <p class="voet-naam">De Steinse Meent</p>
+    <p>Een gemeenschappelijk voedselbos in Stein. Stichting De Steinse Meent (i.o.), Stein, Zuid-Limburg.</p>
+    <p>Initiatief van Nick Peters · <a href="mailto:hello@gronn.studio">hello@gronn.studio</a> · <a href="tel:+31618118014">06&nbsp;181&nbsp;180&nbsp;14</a></p>
+    <p class="mono fine">Sfeerbeelden: Unsplash</p>
+  </div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
