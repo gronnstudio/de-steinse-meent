@@ -276,6 +276,12 @@ html.gb-contrast .grain,html.gb-contrast .aurora{display:none}
 .film{position:relative;background:var(--night)}
 .film-stage{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:radial-gradient(90% 70% at 62% 42%,#fde9cf 0%,#f6d9b8 50%,#e9c7a4 100%)}
 .film-stage::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 70% at 62% 42%,#24395a 0%,#141f36 55%,#0a1020 100%);opacity:var(--nacht,0);pointer-events:none}
+/* zachte waas achter de tekst, zodat die leesbaar blijft boven de wereld */
+.film-stage{--waas:246,217,184}
+html.gb-donker .film-stage{--waas:12,18,34}
+.film-stage::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(var(--waas),.94) 0%,rgba(var(--waas),.8) max(30%,calc(var(--rand) + 380px)),rgba(var(--waas),0) max(48%,calc(var(--rand) + 640px)));transition:opacity .4s}
+.wereld.spelen::after{opacity:0}
+@media(max-width:900px){.film-stage::after{background:linear-gradient(180deg,rgba(var(--waas),.95) 0%,rgba(var(--waas),.86) 46%,rgba(var(--waas),0) 66%)}}
 .rij-knop,.stopknop{position:absolute;z-index:4;right:max(var(--gut),calc((100vw - 1240px) / 2));top:96px;border:0;border-radius:999px;padding:12px 20px;font:700 .9rem var(--body);color:inherit;cursor:pointer;min-height:44px}
 .stopknop{display:none;background:var(--yellow);color:#111}
 .rij-hint{position:absolute;z-index:3;left:50%;bottom:120px;transform:translateX(-50%);margin:0;text-align:center;color:#eef3ee;display:none;width:min(560px,calc(100vw - 32px));padding:10px 16px;border-radius:14px;background:rgba(16,24,22,.6)}

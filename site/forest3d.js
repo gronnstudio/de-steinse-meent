@@ -1,6 +1,7 @@
 // De Steinse Meent · de wereld op de voorpagina.
-// Eén zwevend stuk Steinse grond. Het groeit bij binnenkomst van 2027 naar 2040,
-// je sleept om te draaien, klikt op een ruitje voor uitleg, en rijdt zelf rond met de kruiwagen.
+// Een groot zwevend stuk Steinse grond. Bij binnenkomst vliegt de camera van boven naar de kruiwagen
+// terwijl het bos groeit van 2027 naar 2040. Daarna rij je zelf rond, zoals bij bruno-simon.com:
+// vaste camera schuin boven de wagen, ruitjes bij de plekken, en dingen die je weg kunt duwen.
 import * as THREE from "three";
 
 const wereld = document.querySelector(".wereld");
@@ -28,19 +29,26 @@ if (renderer) {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 300);
-  const R = 15; // straal van het eiland
+  const F = 2.2, R = 15 * F; // het plan is op schaal 15 getekend; F maakt de wereld groter
 
   // ---------- het plan (zones uit het concept) ----------
-  const V = (l) => l.map(([x, z]) => new THREE.Vector3(x, 0, z));
+  const V = (l) => l.map(([x, z]) => new THREE.Vector3(x * F, 0, z * F));
   const PADEN = [
     new THREE.CatmullRomCurve3(V([[-15.6, 4.6], [-11, 3.6], [-7.5, 1], [-3, -0.5], [1, 0.6], [4.5, -1.8], [8, -3], [11.5, -1.5], [15.6, -3.6]])),
     new THREE.CatmullRomCurve3(V([[1, 0.6], [0.2, 4], [0.9, 8], [3, 11.4], [5.2, 14.9]])),
     new THREE.CatmullRomCurve3(V([[-3, -0.5], [-2.2, -4], [-0.6, -7.5], [1.4, -10.2]])),
   ];
   const padPts = PADEN.flatMap((c) => c.getSpacedPoints(Math.round(c.getLength() * 6)));
-  const hoofdPad = PADEN[0].getSpacedPoints(300);
-  const padAfst = (x, z) => { let m = 1e9; for (const p of padPts) m = Math.min(m, (p.x - x) ** 2 + (p.z - z) ** 2); return Math.sqrt(m); };
-  const POEL = { x: 4.2, z: 4.4, r: 2.4 };
+  const hoofdPad = PADEN[0].getSpacedPoints(660);
+  // afstand tot het pad via een raster van vakjes van 2 bij 2, anders duurt het opbouwen te lang
+  const VAK = 2, vakken = new Map(), sleutel = (i, j) => i * 1000 + j;
+  padPts.forEach((p) => { const k = sleutel(Math.floor(p.x / VAK), Math.floor(p.z / VAK)); (vakken.get(k) || vakken.set(k, []).get(k)).push(p); });
+  const padAfst = (x, z) => {
+    const i0 = Math.floor(x / VAK), j0 = Math.floor(z / VAK); let m = 9;
+    for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) { const l = vakken.get(sleutel(i, j)); if (l) for (const p of l) m = Math.min(m, (p.x - x) ** 2 + (p.z - z) ** 2); }
+    return Math.sqrt(m);
+  };
+  const POEL = { x: 4.2 * F, z: 4.4 * F, r: 3.6 };
   // plekken: bouw = er staat iets (botsen), vlak = zandplaat eronder, at = wanneer het verschijnt
   const PLEK = {
     entree: { x: -12.2, z: 6.2, r: 2.0, at: 0.0, vlak: true, naam: "Entree en ontmoetingsplek", tekst: "Een zitcirkel van boomstammen en het bord met de huisregels. Iedereen is welkom, elke dag van zonsopkomst tot zonsondergang.", href: "#tijdlijn", link: "Lees het plan" },
@@ -55,7 +63,10 @@ if (renderer) {
     boomgaard: { x: -4.6, z: -10.6, r: 3.0, at: 0.2, naam: "Hoogstamboomgaard", tekst: "Rijen appel, peer en kers: fruit voor de hele buurt.", href: "#muur", link: "Claim een fruitboom" },
     poel: { x: POEL.x, z: POEL.z, r: POEL.r, at: 0.0, naam: "De poel", tekst: "Water voor kikkers, libellen en vogels, en koelte op hete dagen.", href: "#tijdlijn", link: "Lees het plan" },
   };
-  const WEIDES = [{ x: -6.4, z: 12, r: 2.4 }, { x: 11.6, z: 7.4, r: 2.4 }, { x: 6.6, z: 10.6, r: 2.0 }, { x: -12.4, z: -6.6, r: 1.9 }, { x: 12.4, z: -6.8, r: 1.8 }, { x: 2.4, z: -3.8, r: 1.4 }];
+  Object.entries(PLEK).forEach(([k, P]) => { if (k !== "poel") { P.x *= F; P.z *= F; } });
+  PLEK.boomgaard.r = 5.5;
+  const WEIDES = [{ x: -6.4, z: 12, r: 2.4 }, { x: 11.6, z: 7.4, r: 2.4 }, { x: 6.6, z: 10.6, r: 2.0 }, { x: -12.4, z: -6.6, r: 1.9 }, { x: 12.4, z: -6.8, r: 1.8 }, { x: 2.4, z: -3.8, r: 1.4 }, { x: -1, z: 12.6, r: 1.6 }, { x: 13.4, z: 0.6, r: 1.3 }, { x: -13.2, z: 1.4, r: 1.2 }]
+    .map((W) => ({ x: W.x * F, z: W.z * F, r: W.r * 1.7 }));
   const d2 = (a, x, z) => Math.hypot(a.x - x, a.z - z);
   const opPad = (x, z, m = 0) => padAfst(x, z) < 0.6 + m;
   const inPoel = (x, z, m = 0) => d2(POEL, x, z) < POEL.r + m;
@@ -70,9 +81,9 @@ if (renderer) {
   const g = gc.getContext("2d");
   const px = (v) => ((v / R + 1) / 2) * S, pr = (r) => (r / R) * S / 2;
   g.fillStyle = "#86a03a"; g.fillRect(0, 0, S, S);
-  for (let i = 0; i < (klein ? 14000 : 40000); i++) {
+  for (let i = 0; i < (klein ? 30000 : 90000); i++) {
     g.fillStyle = pick(["#7c9634", "#93ac40", "#a2b548", "#738c30", "#b0b850"]);
-    g.globalAlpha = 0.5; g.fillRect(rnd() * S, rnd() * S, (3 + rnd() * 8) * S / 1024, (2 + rnd() * 3) * S / 1024);
+    g.globalAlpha = 0.5; g.fillRect(rnd() * S, rnd() * S, (2 + rnd() * 5) * S / 1024, (1 + rnd() * 2) * S / 1024);
   }
   g.globalAlpha = 1;
   WEIDES.forEach((W) => { g.fillStyle = "#c2b852"; g.beginPath(); g.arc(px(W.x), px(W.z), pr(W.r * 1.05), 0, 7); g.fill(); });
@@ -93,33 +104,33 @@ if (renderer) {
   const grondTex = new THREE.CanvasTexture(gc); grondTex.colorSpace = THREE.SRGBColorSpace; grondTex.anisotropy = 4;
 
   const eiland = new THREE.Group(); scene.add(eiland);
-  const top = new THREE.Mesh(new THREE.CircleGeometry(R, 160), new THREE.MeshLambertMaterial({ map: grondTex }));
+  const top = new THREE.Mesh(new THREE.CircleGeometry(R, 220), new THREE.MeshLambertMaterial({ map: grondTex }));
   top.rotation.x = -Math.PI / 2; top.receiveShadow = true; eiland.add(top);
 
   // de zijkant: grondlagen als doorsnede
-  const lagen = [[0.6, R, "#4a3324"], [0.9, R * 0.985, "#7a4f30"], [1.2, R * 0.965, "#a8693b"], [0.8, R * 0.94, "#c88a52"]];
+  const lagen = [[0.9, R, "#4a3324"], [1.4, R * 0.985, "#7a4f30"], [1.8, R * 0.965, "#a8693b"], [1.2, R * 0.94, "#c88a52"]];
   let y0 = 0;
   lagen.forEach(([h, r, c], i) => {
     const m = new THREE.Mesh(new THREE.CylinderGeometry(i ? lagen[i - 1][1] * 0.995 : R, r, h, 128, 1, true), new THREE.MeshLambertMaterial({ color: c, flatShading: true }));
     m.position.y = y0 - h / 2; y0 -= h; eiland.add(m);
   });
-  const kegel = new THREE.Mesh(new THREE.ConeGeometry(R * 0.94, 5.6, 11, 3), new THREE.MeshLambertMaterial({ color: "#6b4630", flatShading: true }));
-  kegel.rotation.x = Math.PI; kegel.position.y = y0 - 2.8; eiland.add(kegel);
+  const kegel = new THREE.Mesh(new THREE.ConeGeometry(R * 0.94, 11, 13, 3), new THREE.MeshLambertMaterial({ color: "#6b4630", flatShading: true }));
+  kegel.rotation.x = Math.PI; kegel.position.y = y0 - 5.5; eiland.add(kegel);
   { const p = kegel.geometry.attributes.position;
-    for (let i = 0; i < p.count; i++) if (Math.abs(p.getY(i)) < 2.7) { p.setX(i, p.getX(i) * (0.9 + rnd() * 0.2)); p.setZ(i, p.getZ(i) * (0.9 + rnd() * 0.2)); }
+    for (let i = 0; i < p.count; i++) if (Math.abs(p.getY(i)) < 5.4) { p.setX(i, p.getX(i) * (0.9 + rnd() * 0.2)); p.setZ(i, p.getZ(i) * (0.9 + rnd() * 0.2)); }
     kegel.geometry.computeVertexNormals(); }
   const sc = document.createElement("canvas"); sc.width = sc.height = 128;
   const sg = sc.getContext("2d"), grad = sg.createRadialGradient(64, 64, 0, 64, 64, 64);
   grad.addColorStop(0, "rgba(0,0,0,.35)"); grad.addColorStop(1, "rgba(0,0,0,0)"); sg.fillStyle = grad; sg.fillRect(0, 0, 128, 128);
-  const onder = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
-  onder.rotation.x = -Math.PI / 2; onder.position.y = -15; scene.add(onder);
+  const onder = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
+  onder.rotation.x = -Math.PI / 2; onder.position.y = -26; scene.add(onder);
 
   // ---------- licht ----------
   const hemi = new THREE.HemisphereLight(0xfff1dc, 0x6b5137, 1.5); scene.add(hemi);
   const zon = new THREE.DirectionalLight(0xffd6a6, 2.6);
   zon.position.set(-13, 20, 10); zon.castShadow = true;
   zon.shadow.mapSize.set(klein ? 1024 : 2048, klein ? 1024 : 2048);
-  Object.assign(zon.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 60 });
+  Object.assign(zon.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 90 });
   zon.shadow.bias = -0.0006; zon.shadow.normalBias = 0.04; scene.add(zon); scene.add(zon.target);
   const ZONRICHTING = zon.position.clone().normalize();
 
@@ -141,7 +152,7 @@ if (renderer) {
   const sprietGeo = new THREE.ConeGeometry(0.045, 0.32, 3, 1); sprietGeo.translate(0, 0.16, 0);
   { const c = [], p = sprietGeo.attributes.position; for (let i = 0; i < p.count; i++) { const k = 0.55 + p.getY(i) * 1.5; c.push(k, k, k); } sprietGeo.setAttribute("color", new THREE.Float32BufferAttribute(c, 3)); }
   const sprietMat = new THREE.MeshLambertMaterial({ vertexColors: true }); waai(sprietMat, "uGras", 0.25);
-  const GRAS = klein ? 12000 : 26000;
+  const GRAS = klein ? 30000 : 80000;
   const gras = new THREE.InstancedMesh(sprietGeo, sprietMat, GRAS); gras.receiveShadow = true;
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), kl = new THREE.Color();
   for (let i = 0, n = 0; n < GRAS && i < GRAS * 6; i++) {
@@ -156,7 +167,7 @@ if (renderer) {
   eiland.add(gras);
   const bloemGeo = new THREE.CircleGeometry(0.09, 5); bloemGeo.rotateX(-Math.PI / 2); bloemGeo.translate(0, 0.38, 0);
   const bloemMat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }); waai(bloemMat, "uBloei", 0.12);
-  const BLOEM = 1800, bloemen = new THREE.InstancedMesh(bloemGeo, bloemMat, BLOEM);
+  const BLOEM = klein ? 3500 : 6000, bloemen = new THREE.InstancedMesh(bloemGeo, bloemMat, BLOEM);
   for (let n = 0; n < BLOEM;) {
     const W = pick(WEIDES), a = rnd() * 6.3, r = Math.sqrt(rnd()) * W.r, x = W.x + Math.cos(a) * r, z = W.z + Math.sin(a) * r;
     if (!opEiland(x, z, 0.3) || opPad(x, z, 0.1)) continue;
@@ -197,15 +208,15 @@ if (renderer) {
   const vrij = (x, z, r) => opEiland(x, z, 0.5) && !opPad(x, z, r * 0.6) && !inPoel(x, z, r * 0.7) && !opPlek(x, z, r * 0.6) && !inWeide(x, z) && bomen.every((b) => Math.hypot(b.x - x, b.z - z) > (b.r + r) * 0.8);
   { // de boomgaard: rijen hoogstam
     const B = PLEK.boomgaard;
-    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
-      const x = B.x + i * 2.1 + j * 0.3, z = B.z + j * 2.1 - i * 0.3;
+    for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
+      const x = B.x + i * 2.2 + j * 0.3, z = B.z + j * 2.2 - i * 0.3;
       if (!opEiland(x, z, 0.8)) continue;
       bomen.push({ soort: "laag", x, z, r: 0.85, h: 1.1, kleur: pick(["#6e9c3c", "#5f8f3a", "#82a841", "#e58aa8"]), start: 0.16 + rnd() * 0.08, dur: 0.4, naam: pick(["Hoogstam appel", "Hoogstam peer", "Kers"]) });
     }
   }
-  for (const [soort, aantal] of [["hoog", 30], ["laag", 46], ["struik", 95]]) {
+  for (const [soort, aantal] of [["hoog", 110], ["laag", 150], ["struik", 300]]) {
     const K = SOORTEN[soort];
-    for (let i = 0, n = 0; n < aantal && i < 5000; i++) {
+    for (let i = 0, n = 0; n < aantal && i < 20000; i++) {
       const a = rnd() * 6.3, r0 = Math.sqrt(rnd()) * R, x = Math.cos(a) * r0, z = Math.sin(a) * r0, r = mix(K.r[0], K.r[1], rnd());
       if (!vrij(x, z, r)) continue;
       bomen.push({ soort, x, z, r, h: mix(K.h[0], K.h[1], rnd()), kleur: soort === "struik" ? pick(["#4f7d34", "#6b9a3c", "#5f8f3a", "#3f6b30"]) : pick(KLEUREN), start: 0.2 + rnd() * 0.14, dur: K.dur * (0.8 + rnd() * 0.4), naam: pick(K.naam) });
@@ -334,7 +345,7 @@ if (renderer) {
   const lantaarnKap = new THREE.MeshBasicMaterial({ color: "#f3e4c0" });
   const halo = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"), gr2 = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr2.addColorStop(0, "rgba(255,200,110,.9)"); gr2.addColorStop(1, "rgba(255,200,110,0)"); x.fillStyle = gr2; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   const haloMat = new THREE.SpriteMaterial({ map: halo, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
-  for (let i = 18; i < hoofdPad.length - 10; i += 26) {
+  for (let i = 30; i < hoofdPad.length - 20; i += 26) {
     const p = hoofdPad[i], nx = hoofdPad[i + 1].z - p.z, nz = -(hoofdPad[i + 1].x - p.x), l = Math.hypot(nx, nz) || 1, kant = (i / 26) % 2 ? 1 : -1;
     const x = p.x + (nx / l) * 1.0 * kant, z = p.z + (nz / l) * 1.0 * kant;
     if (opPlek(x, z) || inPoel(x, z, 0.3)) continue;
@@ -351,8 +362,8 @@ if (renderer) {
   const RUITEN = plekken.map((P) => { const sp = new THREE.Sprite(ruitMat); sp.scale.setScalar(1.15); sp.position.set(P.x, 2.9, P.z); sp.renderOrder = 10; sp.userData.P = P; eiland.add(sp); return sp; });
 
   // ---------- dwarrelende blaadjes ----------
-  const DW = klein ? 120 : 240, dwPos = new Float32Array(DW * 3), dwKleur = new Float32Array(DW * 3), dwZaad = [];
-  for (let i = 0; i < DW; i++) { dwZaad.push([rnd() * 6.3, 2 + rnd() * 16, rnd() * 9, 0.2 + rnd() * 0.4]); kl.set(pick(["#ff8a3d", "#f6c22e", "#e86f8f", "#ffffff", "#ffe9b0", "#d9532f"])); dwKleur.set([kl.r, kl.g, kl.b], i * 3); }
+  const DW = klein ? 260 : 600, dwPos = new Float32Array(DW * 3), dwKleur = new Float32Array(DW * 3), dwZaad = [];
+  for (let i = 0; i < DW; i++) { dwZaad.push([rnd() * 6.3, 2 + rnd() * (R + 4), rnd() * 9, 0.2 + rnd() * 0.4]); kl.set(pick(["#ff8a3d", "#f6c22e", "#e86f8f", "#ffffff", "#ffe9b0", "#d9532f"])); dwKleur.set([kl.r, kl.g, kl.b], i * 3); }
   const dwGeo = new THREE.BufferGeometry();
   dwGeo.setAttribute("position", new THREE.BufferAttribute(dwPos, 3)); dwGeo.setAttribute("color", new THREE.BufferAttribute(dwKleur, 3));
   const rc = document.createElement("canvas"); rc.width = rc.height = 32; const rg = rc.getContext("2d"); rg.fillStyle = "#fff"; rg.fillRect(6, 10, 20, 12);
@@ -385,16 +396,27 @@ if (renderer) {
   }
 
   // ---------- camera ----------
-  let sleep = 0, sleepV = 0;
-  const doel = new THREE.Vector3(0, 0.6, 0);
-  function cameraOp(p, t, calm) {
-    const afst = mix(68, 58, smooth(p)), hoek = mix(0.66, 0.58, smooth(p));
-    const asp = camera.aspect, k = asp < 1 ? Math.min(1.75, 0.95 / asp) : asp < 1.3 ? 1.12 : 1;
-    const az = -0.3 + p * 0.9 + sleep + (calm ? 0 : t * 0.02);
-    camera.position.set(Math.sin(az) * Math.cos(hoek) * afst * k, Math.sin(hoek) * afst * k, Math.cos(az) * Math.cos(hoek) * afst * k);
-    camera.lookAt(doel);
+  // zoals bij Bruno hangt de camera vast schuin boven de kruiwagen en draait hij niet mee.
+  // Bij binnenkomst begint hij hoog boven het hele eiland en zakt hij in de groeitijd naar de wagen.
+  const CAM_AZ = 0.55, CAM = new THREE.Vector3(Math.sin(CAM_AZ) * 12, 15, Math.cos(CAM_AZ) * 12);
+  const camPos = new THREE.Vector3(), camKijk = new THREE.Vector3(), wilPos = new THREE.Vector3(), wilKijk = new THREE.Vector3(), boven = new THREE.Vector3();
+  let camKlaar = false;
+  function cameraOp(dt, calm) {
+    const asp = camera.aspect, ver = asp < 1 ? Math.min(1.6, 0.9 / asp) : 1;
+    const dichtbij = (spelen ? 1 : 1.35) * (asp < 1 ? 1.2 : 1); // in rust iets verder weg, zodat je om je heen ziet
+    const k = calm ? 1 : smooth((prog - 0.12) / 0.6); // 0 = boven het eiland, 1 = bij de wagen
+    boven.set(Math.sin(CAM_AZ) * 0.55, 1, Math.cos(CAM_AZ) * 0.55).normalize().multiplyScalar(R * 4.4 * ver);
+    wilPos.set(K.x + CAM.x * dichtbij, CAM.y * dichtbij, K.z + CAM.z * dichtbij).lerp(boven, 1 - k);
+    wilKijk.set(K.x * k, 0.5, K.z * k);
+    const a = calm || !camKlaar ? 1 : 1 - Math.exp(-dt * (spelen ? 5 : 3)); camKlaar = true;
+    camPos.lerp(wilPos, a); camKijk.lerp(wilKijk, calm || a === 1 ? 1 : 1 - Math.exp(-dt * 9));
+    camera.position.copy(camPos); camera.lookAt(camKijk.x, camKijk.y + eiland.position.y, camKijk.z);
+    // de schaduw volgt waar je kijkt, dan blijft hij scherp op een groot eiland
+    zon.target.position.set(camKijk.x, 0, camKijk.z); zon.position.add(zon.target.position);
+    const ext = mix(R + 2, 20, k);
+    if (Math.abs(zon.shadow.camera.right - ext) > 0.5) { Object.assign(zon.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext }); zon.shadow.camera.updateProjectionMatrix(); }
   }
-  let spelen = false;
+  let spelen = false, prog = 0;
   function maat() {
     const w = cv.clientWidth, h = cv.clientHeight;
     renderer.setSize(w, h, false); camera.aspect = w / h;
@@ -439,8 +461,8 @@ if (renderer) {
     kaartVan = "boom";
   }
   const zichtbareRuiten = () => RUITEN.filter((r) => r.visible);
-  let neer = null, laatsteX = 0, laatsteTip = 0;
-  cv.addEventListener("pointerdown", (ev) => { if (spelen) return; neer = { x: ev.clientX, y: ev.clientY, sleept: false }; laatsteX = ev.clientX; sleepV = 0; });
+  let neer = null, laatsteTip = 0;
+  cv.addEventListener("pointerdown", (ev) => { if (spelen) return; neer = { x: ev.clientX, y: ev.clientY, sleept: false }; });
   addEventListener("pointerup", (ev) => {
     if (neer && !neer.sleept && ev.target === cv) {
       richt(ev);
@@ -455,8 +477,7 @@ if (renderer) {
     if (neer) {
       const dx0 = Math.abs(ev.clientX - neer.x), dy0 = Math.abs(ev.clientY - neer.y);
       if (dx0 > 6 && (ev.pointerType !== "touch" || dy0 < dx0)) neer.sleept = true;
-      if (neer.sleept) { const dx = (ev.clientX - laatsteX) / cv.clientWidth * 4; sleep -= dx; sleepV = -dx; }
-      laatsteX = ev.clientX; tip.hidden = true; return;
+      tip.hidden = true; return;
     }
     const nu = performance.now(); if (nu - laatsteTip < 80 || ev.pointerType === "touch") return; laatsteTip = nu;
     richt(ev);
@@ -482,8 +503,63 @@ if (renderer) {
   koplamp.target.position.set(0, 0, 4); kw.add(koplamp.target);
   kw.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   kw.scale.setScalar(1.15); eiland.add(kw);
-  const K = { x: hoofdPad[22].x, z: hoofdPad[22].z, rot: Math.atan2(hoofdPad[26].x - hoofdPad[22].x, hoofdPad[26].z - hoofdPad[22].z), v: 0 };
+  const START = 230, K = { x: hoofdPad[START].x, z: hoofdPad[START].z, rot: Math.atan2(hoofdPad[START + 6].x - hoofdPad[START].x, hoofdPad[START + 6].z - hoofdPad[START].z), v: 0 };
   kw.position.set(K.x, 0, K.z); kw.rotation.y = K.rot;
+
+  // ---------- dingen om weg te duwen (zoals de kegels en kratten bij Bruno) ----------
+  const DUW = [];
+  {
+    const pompoenMat = new THREE.MeshLambertMaterial({ color: "#e8782a", flatShading: true }), steelMat = new THREE.MeshLambertMaterial({ color: "#4f6b2a" });
+    const hooiMat = new THREE.MeshLambertMaterial({ color: "#e2c467", flatShading: true }), kratMat = new THREE.MeshLambertMaterial({ color: "#b27a45" });
+    const maak = (soort) => {
+      const G = new THREE.Group(); let r;
+      if (soort === "pompoen") { r = 0.42; const b = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 7), pompoenMat); b.scale.y = 0.75; G.add(b); const st = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.16, 5), steelMat); st.position.y = r * 0.8; G.add(st); }
+      else if (soort === "hooi") { r = 0.55; const b = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.8, 14), hooiMat); b.rotation.z = Math.PI / 2; G.add(b); }
+      else { r = 0.42; blok(G, 0.62, 0.5, 0.62, kratMat, 0, 0, 0); for (let i = 0; i < 3; i++) { const a = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 4), new THREE.MeshLambertMaterial({ color: pick(["#c0392b", "#e8a33a", "#7fae3c"]) })); a.position.set(-0.15 + i * 0.15, 0.3, (i % 2) * 0.1 - 0.05); G.add(a); } }
+      G.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+      return { G, r, h: soort === "krat" ? 0.25 : soort === "hooi" ? 0.55 : r * 0.75, rolt: soort !== "krat" };
+    };
+    const soorten = ["pompoen", "pompoen", "pompoen", "hooi", "krat"];
+    for (let i = 0, n = 0; n < (klein ? 30 : 46) && i < 3000; i++) {
+      const p = pick(padPts), a = rnd() * 6.3, d = 1.3 + rnd() * 1.8, x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d;
+      if (!opEiland(x, z, 2) || opPad(x, z, 0.2) || inPoel(x, z, 0.8) || opPlek(x, z, 0.6) || DUW.some((o) => Math.hypot(o.x - x, o.z - z) < 1.4)) continue;
+      const o = maak(soorten[n % soorten.length]); Object.assign(o, { x, z, x0: x, z0: z, vx: 0, vz: 0, y: 0, vy: 0, val: 0 });
+      o.G.position.set(x, o.h, z); o.G.rotation.y = rnd() * 6.3; eiland.add(o.G); DUW.push(o); n++;
+    }
+  }
+  const asV = new THREE.Vector3();
+  function duwOp(dt, calm) {
+    for (const o of DUW) {
+      if (o.val) { // van het eiland gevallen: even later ligt hij weer op zijn plek
+        o.vy -= 22 * dt; o.y += o.vy * dt; o.x += o.vx * dt; o.z += o.vz * dt;
+        if (o.y < -40) { Object.assign(o, { x: o.x0, z: o.z0, vx: 0, vz: 0, y: 0, vy: 0, val: 0 }); o.G.scale.setScalar(0.01); }
+        o.G.position.set(o.x, o.h + o.y, o.z); continue;
+      }
+      if (o.G.scale.x < 1) o.G.scale.setScalar(Math.min(1, o.G.scale.x + dt * 2));
+      // de kruiwagen duwt
+      const dx = o.x - K.x, dz = o.z - K.z, d = Math.hypot(dx, dz), min = o.r + 0.62;
+      if (d < min && d > 1e-4) {
+        const nx = dx / d, nz = dz / d, kv = Math.max(0, K.v * (Math.sin(K.rot) * nx + Math.cos(K.rot) * nz));
+        o.x = K.x + nx * min; o.z = K.z + nz * min;
+        o.vx += nx * (kv * 1.4 + 0.6); o.vz += nz * (kv * 1.4 + 0.6); K.v *= 0.96;
+      }
+      const sp = Math.hypot(o.vx, o.vz);
+      if (sp < 0.01) continue;
+      o.x += o.vx * dt; o.z += o.vz * dt;
+      const wrijving = Math.exp(-dt * (o.rolt ? 1.4 : 3.2)); o.vx *= wrijving; o.vz *= wrijving;
+      // botsen tegen stammen, gebouwen, de poel en elkaar
+      const bots = (cx, cz, r, stuit = 0.5) => { const ex = o.x - cx, ez = o.z - cz, e2 = Math.hypot(ex, ez); if (e2 < r + o.r && e2 > 1e-4) { const nx = ex / e2, nz = ez / e2; o.x = cx + nx * (r + o.r); o.z = cz + nz * (r + o.r); const vn = o.vx * nx + o.vz * nz; if (vn < 0) { o.vx -= (1 + stuit) * vn * nx; o.vz -= (1 + stuit) * vn * nz; } } };
+      for (const b of bomen) if (b.gr > 0.2 && Math.abs(b.x - o.x) < 2 && Math.abs(b.z - o.z) < 2) bots(b.x, b.z, b.soort === "struik" ? b.r * 0.5 * b.gr : 0.18);
+      for (const B of BOUW) if (B.P.bouw && B.G.visible) bots(B.P.x, B.P.z, B.P.r * 0.8);
+      for (const q2 of DUW) if (q2 !== o && !q2.val) { const ex = o.x - q2.x, ez = o.z - q2.z, e2 = Math.hypot(ex, ez), m2 = o.r + q2.r; if (e2 < m2 && e2 > 1e-4) { const nx = ex / e2, nz = ez / e2, over = (m2 - e2) / 2; o.x += nx * over; o.z += nz * over; q2.x -= nx * over; q2.z -= nz * over; const rv = (o.vx - q2.vx) * nx + (o.vz - q2.vz) * nz; if (rv < 0) { o.vx -= rv * nx; o.vz -= rv * nz; q2.vx += rv * nx; q2.vz += rv * nz; } } }
+      if (inPoel(o.x, o.z, -0.4)) { o.vx *= 0.9; o.vz *= 0.9; } // in het water gaat het traag
+      if (!opEiland(o.x, o.z, 0)) { o.val = 1; o.vy = 1; }
+      // rollen of schuiven
+      if (o.rolt && !calm) { asV.set(o.vz, 0, -o.vx).normalize(); o.G.rotateOnWorldAxis(asV, (sp * dt) / o.r); }
+      else if (!o.rolt) o.G.rotation.y += sp * dt * 0.4;
+      o.G.position.set(o.x, o.h, o.z);
+    }
+  }
   let dagKlok = 0, jSt = null;
   const toets = {};
   const knop = document.getElementById("rijKnop");
@@ -523,8 +599,6 @@ if (renderer) {
   });
   wereld.appendChild(pad);
   addEventListener("keyup", (ev) => { toets[ev.key.toLowerCase()] = false; });
-  // de camera hangt vast schuin boven de wagen, zoals bij Bruno; hij draait niet mee
-  const CAM_AZ = 0.55, CAM = new THREE.Vector3(Math.sin(CAM_AZ) * 12, 15, Math.cos(CAM_AZ) * 12);
   const schermRechts = new THREE.Vector3(Math.cos(CAM_AZ), 0, -Math.sin(CAM_AZ)), schermOp = new THREE.Vector3(-Math.sin(CAM_AZ), 0, -Math.cos(CAM_AZ));
   function rijden(dt) {
     let gas = (toets.arrowup || toets.w ? 1 : 0) - (toets.arrowdown || toets.s ? 1 : 0);
@@ -533,8 +607,8 @@ if (renderer) {
       const wx = schermRechts.x * jSt.dx - schermOp.x * jSt.dy, wz = schermRechts.z * jSt.dx - schermOp.z * jSt.dy;
       let d = Math.atan2(wx, wz) - K.rot; d = Math.atan2(Math.sin(d), Math.cos(d));
       K.rot += d * Math.min(1, dt * 5); gas = clamp(Math.hypot(jSt.dx, jSt.dy) / 70) * (Math.abs(d) < 2.2 ? 1 : 0.3);
-    } else K.rot += stuur * dt * 2.4 * clamp(K.v / 1.5, -1, 1);
-    K.v += (gas * 6.5 - K.v * 2.2) * dt;
+    } else K.rot += stuur * dt * 2.6 * clamp(K.v / 1.5, -1, 1);
+    K.v += (gas * 10 - K.v * 2.2) * dt;
     let x = K.x + Math.sin(K.rot) * K.v * dt, z = K.z + Math.cos(K.rot) * K.v * dt;
     const duw = (cx, cz, r) => { const dx = x - cx, dz = z - cz, d = Math.hypot(dx, dz); if (d < r && d > 1e-4) { x = cx + (dx / d) * r; z = cz + (dz / d) * r; K.v *= 0.9; } };
     bomen.forEach((b) => { if (b.gr > 0.2) duw(b.x, b.z, b.soort === "struik" ? b.r * 0.7 * b.gr : 0.35); });
@@ -554,19 +628,11 @@ if (renderer) {
   cv.addEventListener("pointerdown", (ev) => { if (spelen) { jSt = { x: ev.clientX, y: ev.clientY, dx: 0, dy: 0 }; cv.setPointerCapture(ev.pointerId); } });
   cv.addEventListener("pointermove", (ev) => { if (spelen && jSt) { jSt.dx = ev.clientX - jSt.x; jSt.dy = ev.clientY - jSt.y; } });
   addEventListener("pointerup", () => { jSt = null; });
-  const volg = new THREE.Vector3(), kijk = new THREE.Vector3();
-  function volgCamera(calm, dt) {
-    volg.set(K.x + CAM.x, CAM.y, K.z + CAM.z);
-    const a = calm ? 1 : 1 - Math.exp(-dt * 5); // los van de beeldsnelheid, ook op een trage telefoon
-    camera.position.lerp(volg, a);
-    kijk.lerp(v.set(K.x, 0.5, K.z), calm ? 1 : 1 - Math.exp(-dt * 9));
-    camera.lookAt(kijk.x, kijk.y + eiland.position.y, kijk.z);
-  }
 
   // ---------- de lus: bij binnenkomst groeit de Meent van 2027 naar 2040 ----------
   const yearBig = document.getElementById("yearBig");
   const t0 = performance.now(), GROEI = 14; // seconden
-  let prog = still() ? 1 : 0, laatsteP = -1, laatsteJaar = -1;
+  prog = still() ? 1 : 0; let laatsteP = -1, laatsteJaar = -1;
   function frame(nu) {
     requestAnimationFrame(frame);
     if (!zichtbaar) return;
@@ -579,8 +645,9 @@ if (renderer) {
     else nacht += ((donker() ? 1 : 0) - nacht) * (calm ? 1 : 0.06);
     lichtOp(nacht, zonHoek);
     koplamp.intensity = nacht * 25; lampje.material.color.setScalar(mix(0.85, 1.6, nacht));
-    if (spelen) { rijden(dt); volgCamera(calm, dt); }
-    else { if (!neer) { sleep += sleepV; sleepV *= 0.93; } cameraOp(p, t, calm); }
+    if (spelen) rijden(dt);
+    duwOp(dt, calm);
+    cameraOp(dt, calm);
     U.uT.value = calm ? 0 : t;
     U.uGras.value = 0.35 + smooth(p / 0.6) * 0.6;
     U.uBloei.value = smooth((p - 0.3) / 0.25);
@@ -592,7 +659,7 @@ if (renderer) {
     RUITEN.forEach((r, i) => { r.position.y = 2.9 + (calm ? 0 : Math.sin(t * 2 + i) * 0.12); });
     schuim.forEach((m, i) => { m.rotation.z = (calm ? 0 : t * (0.12 + i * 0.05)) * (i % 2 ? -1 : 1); });
     dwarrel.visible = p > 0.15; if (!calm && dwarrel.visible) dwarrelOp(t); else if (dwarrel.visible) dwarrelOp(0);
-    eiland.position.y = calm || spelen ? 0 : Math.sin(t * 0.6) * 0.15;
+    eiland.position.y = 0;
     if (mijn) { mijnGroei = Math.min(1, mijnGroei + 0.03); mijn.scale.setScalar(0.4 + 0.6 * (1 - Math.pow(1 - mijnGroei, 3))); mijn.userData.ring.material.opacity = 0.45 + 0.35 * Math.sin(t * 3); }
     renderer.render(scene, camera);
   }
