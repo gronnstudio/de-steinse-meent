@@ -43,17 +43,17 @@ if (renderer) {
   const POEL = { x: 4.2, z: 4.4, r: 2.4 };
   // plekken: bouw = er staat iets (botsen), vlak = zandplaat eronder, at = wanneer het verschijnt
   const PLEK = {
-    entree: { x: -12.2, z: 6.2, r: 2.0, at: 0.0, vlak: true, naam: "Entree en ontmoetingsplek", tekst: "Een zitcirkel van boomstammen en het bord met de huisregels. Iedereen is welkom, elke dag van zonsopkomst tot zonsondergang.", href: "plan.html", link: "Lees het plan" },
-    leer: { x: -6, z: -4.6, r: 2.3, at: 0.42, bouw: true, vlak: true, naam: "Leercentrum", tekst: "Hier krijgen scholen en buurtgenoten les over bodem, bomen en oogsten.", href: "meedoen.html", link: "Doe mee als school" },
-    amfi: { x: -2.8, z: 5.6, r: 1.9, at: 0.48, vlak: true, naam: "Amfitheater", tekst: "Een kleine zitkuil in de grond, voor lessen, verhalen en buurtavonden.", href: "plan.html", link: "Lees het plan" },
-    kas: { x: 8.2, z: -7.2, r: 1.7, at: 0.54, bouw: true, vlak: true, naam: "Kas en doe-ruimte", tekst: "Zaaien, stekken en opkweken, ook als het regent.", href: "meedoen.html", link: "Doe mee" },
-    moes: { x: 4.4, z: -7.4, r: 2.0, at: 0.3, vlak: true, naam: "Kweekbedden", tekst: "In de werkhoek kweken we jonge planten op voor de rest van het bos.", href: "plan.html", link: "Lees het plan" },
-    bijen: { x: 10.2, z: 3.4, r: 1.4, at: 0.36, bouw: true, vlak: true, naam: "Bijen en insecten", tekst: "Bijenkasten en een insectenhotel voor de bestuivers van het bos.", href: "plan.html", link: "Lees het plan" },
-    compost: { x: 1.8, z: -11, r: 1.4, at: 0.32, bouw: true, vlak: true, naam: "Compost", tekst: "Snoeiafval en blad worden hier weer nieuwe bodem.", href: "plan.html", link: "Lees het plan" },
-    speel: { x: -8.8, z: 9.6, r: 2.0, at: 0.6, bouw: true, vlak: true, naam: "Speelnatuur", tekst: "Een wilgenhut en boomstammen om op te klimmen.", href: "plan.html", link: "Lees het plan" },
-    picknick: { x: -11, z: -2.4, r: 1.7, at: 0.58, vlak: true, naam: "Picknickplek", tekst: "Tafels in de schaduw, om te pauzeren met wat je net geplukt hebt.", href: "plan.html", link: "Lees het plan" },
-    boomgaard: { x: -4.6, z: -10.6, r: 3.0, at: 0.2, naam: "Hoogstamboomgaard", tekst: "Rijen appel, peer en kers: fruit voor de hele buurt.", href: "meentmuur.html", link: "Claim een fruitboom" },
-    poel: { x: POEL.x, z: POEL.z, r: POEL.r, at: 0.0, naam: "De poel", tekst: "Water voor kikkers, libellen en vogels, en koelte op hete dagen.", href: "plan.html", link: "Lees het plan" },
+    entree: { x: -12.2, z: 6.2, r: 2.0, at: 0.0, vlak: true, naam: "Entree en ontmoetingsplek", tekst: "Een zitcirkel van boomstammen en het bord met de huisregels. Iedereen is welkom, elke dag van zonsopkomst tot zonsondergang.", href: "#tijdlijn", link: "Lees het plan" },
+    leer: { x: -6, z: -4.6, r: 2.3, at: 0.42, bouw: true, vlak: true, naam: "Leercentrum", tekst: "Hier krijgen scholen en buurtgenoten les over bodem, bomen en oogsten.", href: "#meedoen", link: "Doe mee als school" },
+    amfi: { x: -2.8, z: 5.6, r: 1.9, at: 0.48, vlak: true, naam: "Amfitheater", tekst: "Een kleine zitkuil in de grond, voor lessen, verhalen en buurtavonden.", href: "#tijdlijn", link: "Lees het plan" },
+    kas: { x: 8.2, z: -7.2, r: 1.7, at: 0.54, bouw: true, vlak: true, naam: "Kas en doe-ruimte", tekst: "Zaaien, stekken en opkweken, ook als het regent.", href: "#meedoen", link: "Doe mee" },
+    moes: { x: 4.4, z: -7.4, r: 2.0, at: 0.3, vlak: true, naam: "Kweekbedden", tekst: "In de werkhoek kweken we jonge planten op voor de rest van het bos.", href: "#tijdlijn", link: "Lees het plan" },
+    bijen: { x: 10.2, z: 3.4, r: 1.4, at: 0.36, bouw: true, vlak: true, naam: "Bijen en insecten", tekst: "Bijenkasten en een insectenhotel voor de bestuivers van het bos.", href: "#tijdlijn", link: "Lees het plan" },
+    compost: { x: 1.8, z: -11, r: 1.4, at: 0.32, bouw: true, vlak: true, naam: "Compost", tekst: "Snoeiafval en blad worden hier weer nieuwe bodem.", href: "#tijdlijn", link: "Lees het plan" },
+    speel: { x: -8.8, z: 9.6, r: 2.0, at: 0.6, bouw: true, vlak: true, naam: "Speelnatuur", tekst: "Een wilgenhut en boomstammen om op te klimmen.", href: "#tijdlijn", link: "Lees het plan" },
+    picknick: { x: -11, z: -2.4, r: 1.7, at: 0.58, vlak: true, naam: "Picknickplek", tekst: "Tafels in de schaduw, om te pauzeren met wat je net geplukt hebt.", href: "#tijdlijn", link: "Lees het plan" },
+    boomgaard: { x: -4.6, z: -10.6, r: 3.0, at: 0.2, naam: "Hoogstamboomgaard", tekst: "Rijen appel, peer en kers: fruit voor de hele buurt.", href: "#muur", link: "Claim een fruitboom" },
+    poel: { x: POEL.x, z: POEL.z, r: POEL.r, at: 0.0, naam: "De poel", tekst: "Water voor kikkers, libellen en vogels, en koelte op hete dagen.", href: "#tijdlijn", link: "Lees het plan" },
   };
   const WEIDES = [{ x: -6.4, z: 12, r: 2.4 }, { x: 11.6, z: 7.4, r: 2.4 }, { x: 6.6, z: 10.6, r: 2.0 }, { x: -12.4, z: -6.6, r: 1.9 }, { x: 12.4, z: -6.8, r: 1.8 }, { x: 2.4, z: -3.8, r: 1.4 }];
   const d2 = (a, x, z) => Math.hypot(a.x - x, a.z - z);
@@ -398,10 +398,10 @@ if (renderer) {
   function maat() {
     const w = cv.clientWidth, h = cv.clientHeight;
     renderer.setSize(w, h, false); camera.aspect = w / h;
-    // de tekst staat linksonder: het eiland schuift naar rechts (breed) of omhoog (smal)
+    // de tekst staat links (breed) of bovenin (smal): het eiland schuift naar rechts of omlaag
     if (spelen) camera.clearViewOffset();
     else if (w / h >= 1.1) camera.setViewOffset(w, h, -w * 0.14, 0, w, h);
-    else camera.setViewOffset(w, h, 0, h * 0.13, w, h);
+    else camera.setViewOffset(w, h, 0, -h * 0.14, w, h);
     camera.updateProjectionMatrix();
   }
   addEventListener("resize", maat); maat();
@@ -435,7 +435,7 @@ if (renderer) {
     const ring = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.22, 48), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.8 }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; mijn.add(ring); mijn.userData.ring = ring;
     mijn.scale.setScalar(0.001); eiland.add(mijn); mijnGroei = 0;
-    toonKaart("Een hoogstam appel", "Jouw boom", "In 2040 geeft hij <b>± 40 kg fruit per jaar</b> voor de buurt.", "meentmuur.html", "Claim hem op de Meentmuur");
+    toonKaart("Een hoogstam appel", "Jouw boom", "In 2040 geeft hij <b>± 40 kg fruit per jaar</b> voor de buurt.", "#muur", "Claim hem op de Meentmuur");
     kaartVan = "boom";
   }
   const zichtbareRuiten = () => RUITEN.filter((r) => r.visible);
@@ -489,7 +489,7 @@ if (renderer) {
   const knop = document.getElementById("rijKnop");
   const stop = document.createElement("button"); stop.type = "button"; stop.className = "knop stopknop"; stop.textContent = "Stop met rijden"; wereld.appendChild(stop);
   function zetSpelen(aan) {
-    spelen = aan; wereld.classList.toggle("spelen", aan);
+    spelen = aan; wereld.classList.toggle("spelen", aan); for (const k in toets) toets[k] = false;
     knop.setAttribute("aria-pressed", String(aan));
     tip.hidden = true; kaart.hidden = true; kaartVan = null;
     if (aan) { cv.focus({ preventScroll: true }); wereld.scrollIntoView({ block: "start" }); } else knop.focus({ preventScroll: true });
@@ -497,12 +497,31 @@ if (renderer) {
   }
   knop.addEventListener("click", () => zetSpelen(!spelen));
   stop.addEventListener("click", () => zetSpelen(false));
+  const RIJTOETS = ["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"];
   addEventListener("keydown", (ev) => {
-    if (!spelen) return;
-    if (ev.key === "Escape") return zetSpelen(false);
     const k = ev.key.toLowerCase();
-    if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"].includes(k)) { toets[k] = true; ev.preventDefault(); }
+    // zoals bij Bruno: druk op een pijltje of WASD terwijl de wereld in beeld is en je rijdt meteen
+    if (!spelen) {
+      const doel = ev.target, typt = doel && (doel.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(doel.tagName));
+      if (typt || ev.metaKey || ev.ctrlKey || ev.altKey || !RIJTOETS.includes(k)) return;
+      if (wereld.getBoundingClientRect().bottom < innerHeight * 0.6) return; // verder op de pagina scrollen de pijltjes gewoon
+      zetSpelen(true);
+    }
+    if (ev.key === "Escape") return zetSpelen(false);
+    if (RIJTOETS.includes(k)) { toets[k] = true; ev.preventDefault(); }
   });
+  // telefoon en tablet: vier grote knoppen, ingedrukt houden om te rijden
+  const pad = document.createElement("div"); pad.className = "rijpad"; pad.setAttribute("aria-label", "Bestuur de kruiwagen");
+  const pijl = (r) => `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 6l7 10H5z" fill="currentColor" transform="rotate(${r} 12 12)"/></svg>`;
+  [["arrowup", "Vooruit", 0], ["arrowleft", "Links", -90], ["arrowright", "Rechts", 90], ["arrowdown", "Achteruit", 180]].forEach(([k, naam, r]) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "rijpad-" + naam.toLowerCase(); b.innerHTML = pijl(r) + `<span>${naam}</span>`;
+    const aan = (ev) => { ev.preventDefault(); toets[k] = true; b.classList.add("in"); };
+    const uit = () => { toets[k] = false; b.classList.remove("in"); };
+    b.addEventListener("pointerdown", aan); b.addEventListener("pointerup", uit); b.addEventListener("pointerleave", uit); b.addEventListener("pointercancel", uit);
+    b.addEventListener("contextmenu", (ev) => ev.preventDefault());
+    pad.appendChild(b);
+  });
+  wereld.appendChild(pad);
   addEventListener("keyup", (ev) => { toets[ev.key.toLowerCase()] = false; });
   // de camera hangt vast schuin boven de wagen, zoals bij Bruno; hij draait niet mee
   const CAM_AZ = 0.55, CAM = new THREE.Vector3(Math.sin(CAM_AZ) * 12, 15, Math.cos(CAM_AZ) * 12);
@@ -536,10 +555,11 @@ if (renderer) {
   cv.addEventListener("pointermove", (ev) => { if (spelen && jSt) { jSt.dx = ev.clientX - jSt.x; jSt.dy = ev.clientY - jSt.y; } });
   addEventListener("pointerup", () => { jSt = null; });
   const volg = new THREE.Vector3(), kijk = new THREE.Vector3();
-  function volgCamera(calm) {
+  function volgCamera(calm, dt) {
     volg.set(K.x + CAM.x, CAM.y, K.z + CAM.z);
-    camera.position.lerp(volg, calm ? 1 : 0.08);
-    kijk.lerp(v.set(K.x, 0.5, K.z), calm ? 1 : 0.15);
+    const a = calm ? 1 : 1 - Math.exp(-dt * 5); // los van de beeldsnelheid, ook op een trage telefoon
+    camera.position.lerp(volg, a);
+    kijk.lerp(v.set(K.x, 0.5, K.z), calm ? 1 : 1 - Math.exp(-dt * 9));
     camera.lookAt(kijk.x, kijk.y + eiland.position.y, kijk.z);
   }
 
@@ -559,7 +579,7 @@ if (renderer) {
     else nacht += ((donker() ? 1 : 0) - nacht) * (calm ? 1 : 0.06);
     lichtOp(nacht, zonHoek);
     koplamp.intensity = nacht * 25; lampje.material.color.setScalar(mix(0.85, 1.6, nacht));
-    if (spelen) { rijden(dt); volgCamera(calm); }
+    if (spelen) { rijden(dt); volgCamera(calm, dt); }
     else { if (!neer) { sleep += sleepV; sleepV *= 0.93; } cameraOp(p, t, calm); }
     U.uT.value = calm ? 0 : t;
     U.uGras.value = 0.35 + smooth(p / 0.6) * 0.6;
