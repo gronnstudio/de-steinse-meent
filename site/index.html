@@ -55,6 +55,7 @@ window.GRONN_BACKBONE = {
 <section class="film" id="top" aria-label="De Meent als wereld: kijk hoe het bos groeit, of rij er zelf doorheen">
   <div class="film-stage wereld">
     <canvas id="forest3d" aria-hidden="true" tabindex="-1"></canvas>
+    <div class="tint" aria-hidden="true"></div><div class="tint nacht" aria-hidden="true"></div>
     <div class="film-fallback" aria-hidden="true"></div>
     <div class="film-copy">
       <p class="mono eyebrow">Stichting De Steinse Meent · Stein, Zuid-Limburg</p>
@@ -63,7 +64,7 @@ window.GRONN_BACKBONE = {
       <a class="btn-glow film-cta" href="#meedoen">Word meentlid</a>
     </div>
     <button type="button" class="rij-knop lg" id="rijKnop" aria-pressed="false">Rij zelf rond</button>
-    <p class="rij-hint mono" aria-live="polite">Rij met de pijltjes of WASD, op de telefoon met de knoppen · rij naar een ruitje · Esc stopt</p>
+    <p class="rij-hint mono" aria-live="polite">Rij met de pijltjes of WASD, op de telefoon met de knoppen · bij een plek: Enter · zes opdrachten te vinden · Esc stopt</p>
   </div>
 </section>
 
@@ -232,7 +233,7 @@ window.GRONN_BACKBONE = {
 </footer>
 
 <script src="app.js"></script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","cannon-es":"https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"}}</script>
 <script type="module" src="forest3d.js"></script>
 </body>
 </html>

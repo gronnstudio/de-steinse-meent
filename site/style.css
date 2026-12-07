@@ -327,6 +327,9 @@ html.gb-donker .film-stage{--waas:12,18,34}
 .kaart3d .knop{align-self:flex-start;background:var(--yellow);color:#111;text-decoration:none;font:700 .85rem var(--body);padding:11px 18px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
 .kaart-sluit{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--glass-b);background:rgba(255,255,255,.08);color:inherit;font-size:1.2rem;cursor:pointer}
 .kaart3d[hidden],.tip3d[hidden]{display:none}
+.oogst3d{position:absolute;z-index:4;left:50%;top:96px;transform:translateX(-50%);margin:0;padding:10px 16px;border-radius:999px;background:rgba(7,17,12,.72);color:#fff;border:1px solid var(--glass-b);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);white-space:nowrap}
+.oogst3d[hidden]{display:none}
+@media(max-width:900px){.oogst3d{top:140px;left:auto;right:var(--gut);transform:none;font-size:.6rem}}
 @media(max-width:900px){
   .film-copy{max-width:none;right:var(--gut);bottom:auto;top:92px}
   .film-lead{margin-top:14px;font-size:1rem}
@@ -399,3 +402,20 @@ html:not(.gb-donker) .foot{background:#ebe5d6}
 .mijnboom .btn-glow{align-self:flex-start;padding:12px 20px;font-size:.88rem}
 .mb-sluit{position:absolute;top:10px;right:12px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.2);color:inherit;font-size:1.2rem;cursor:pointer}
 .mijnboom[hidden],.tip3d[hidden]{display:none}
+/* kleurtint zoals bij Bruno: overdag warm oranje, 's nachts Steins paars */
+.wereld .tint{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;background:radial-gradient(120% 90% at 50% 40%,#ffb45a 0%,#ff7a3a 60%,#e2507a 100%);opacity:calc(.5 * (1 - var(--nacht,0)))}
+.wereld .tint.nacht{background:radial-gradient(120% 90% at 50% 40%,#9a4ad0 0%,#6e1e82 70%,#2a1050 100%);opacity:calc(.9 * var(--nacht,0))}
+/* label boven een plek: Enter of tik */
+.vraag3d{position:absolute;left:0;top:0;z-index:4;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 16px;border:0;border-radius:12px;background:rgba(20,16,28,.86);color:#fff;font:700 1rem var(--display);cursor:pointer;white-space:nowrap;will-change:transform}
+.vraag3d i{display:grid;place-items:center;width:26px;height:26px;border:2px solid var(--yellow);border-radius:5px;transform:rotate(45deg);font-style:normal}
+.wereld .vraag3d i b{transform:rotate(-45deg);color:var(--yellow);font:700 1.1rem/1 system-ui,sans-serif}
+.vraag3d[hidden]{display:none}
+.vraag3d:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+/* opdracht gehaald: melding bovenin */
+.opdracht3d{position:absolute;z-index:5;left:50%;top:150px;transform:translateX(-50%);width:min(380px,calc(100vw - 32px));display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:14px 18px;border-radius:12px;background:rgba(20,16,28,.9);color:#fff;border-top:3px solid var(--yellow);animation:opdr-in .35s ease-out}
+.wereld .opdracht3d b{font:700 1.25rem var(--display);color:var(--yellow)}
+.opdracht3d .mono{align-self:center;color:var(--yellow)}
+.opdracht3d p{grid-column:1/-1;margin:0;font-size:.95rem}
+.opdracht3d[hidden]{display:none}
+@keyframes opdr-in{from{opacity:0;transform:translate(-50%,-10px)}}
+@media(max-width:700px){.opdracht3d{top:196px}}
