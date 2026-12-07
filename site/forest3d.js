@@ -596,8 +596,8 @@ if (renderer) {
   const stamVorm = new CANNON.Cylinder(0.24, 0.3, 3, 8), paalVorm = new CANNON.Cylinder(0.08, 0.08, 1.4, 6);
   LANTAARNS.forEach((L) => vast(paalVorm, L.x, hoogte(L.x, L.z) + 0.7, L.z));
   function vasteDingenOp() { // stammen en gebouwen botsen pas als ze er staan
-    for (const b of bomen) if (!b.lijf && b.soort !== "struik" && b.gr > 0.45) b.lijf = vast(stamVorm, b.x, b.y + 1.5, b.z);
-    for (const B of BOUW) if (!B.lijf && B.P.bouw && B.G.visible && B.G.scale.y > 0.9) B.lijf = vast(new CANNON.Cylinder(B.P.r * 0.75, B.P.r * 0.75, 3, 12), B.P.x, hoogte(B.P.x, B.P.z) + 1.5, B.P.z);
+    for (const b of bomen) if (!b.lijf && b.soort !== "struik" && b.gr > 0.45) { b.lijf = vast(stamVorm, b.x, b.y + 1.5, b.z); STATISCH.push({ x: b.x, z: b.z, r: 0.28 }); }
+    for (const B of BOUW) if (!B.lijf && B.P.bouw && B.G.visible && B.G.scale.y > 0.9) { B.lijf = vast(new CANNON.Cylinder(B.P.r * 0.75, B.P.r * 0.75, 3, 12), B.P.x, hoogte(B.P.x, B.P.z) + 1.5, B.P.z); STATISCH.push({ x: B.P.x, z: B.P.z, r: B.P.r * 0.75 }); }
   }
 
   // losse dingen: ze slapen tot je ertegenaan rijdt
@@ -616,7 +616,7 @@ if (renderer) {
   const hooiGeo = new THREE.CylinderGeometry(0.55, 0.55, 0.85, 14); hooiGeo.rotateZ(Math.PI / 2);
   const kratGeo = new THREE.BoxGeometry(0.62, 0.5, 0.62);
   const pompoen = (x, y, z) => { const G = new THREE.Group(); G.add(new THREE.Mesh(pompoenGeo, pompoenMat)); const st = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.16, 5), steelMat); st.position.y = 0.36; G.add(st); return los(G, new CANNON.Sphere(0.38), 1.2, x, y, z, rnd() * 6); };
-  const hooibaal = (x, y, z, ry) => los(new THREE.Mesh(hooiGeo, hooiMat), [[new CANNON.Cylinder(0.55, 0.55, 0.85, 10), new CANNON.Vec3(), new CANNON.Quaternion().setFromEuler(0, 0, Math.PI / 2)]], 3, x, y, z, ry);
+  const hooibaal = (x, y, z, ry) => los(new THREE.Mesh(hooiGeo, hooiMat), [[new CANNON.Cylinder(0.55, 0.55, 0.85, 10), new CANNON.Vec3(), new CANNON.Quaternion().setFromEuler(0, 0, Math.PI / 2)]], 1.5, x, y, z, ry);
   const krat = (x, y, z, ry) => { const G = new THREE.Group(); G.add(new THREE.Mesh(kratGeo, kratMat)); for (let i = 0; i < 3; i++) { const a = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 4), new THREE.MeshLambertMaterial({ color: pick(["#c0392b", "#e8a33a", "#7fae3c"]) })); a.position.set(-0.15 + i * 0.15, 0.27, (i % 2) * 0.1 - 0.05); G.add(a); } return los(G, new CANNON.Box(new CANNON.Vec3(0.31, 0.25, 0.31)), 0.9, x, y, z, ry); };
   // verspreid langs de paden
   for (let i = 0, n = 0; n < (klein ? 26 : 40) && i < 3000; i++) {
@@ -684,47 +684,88 @@ if (renderer) {
   const wielMeshes = [];
   const maakWiel = (r, b) => { const G = new THREE.Group(); const band = new THREE.Mesh(new THREE.CylinderGeometry(r, r, b, 18), zwart); band.rotation.z = Math.PI / 2; G.add(band); const v2 = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.55, r * 0.55, b + 0.02, 12), velg); v2.rotation.z = Math.PI / 2; G.add(v2); for (let i = 0; i < 6; i++) { const nop = blok(G, b + 0.04, 0.08, r * 0.3, zwart, 0, 0, 0); nop.rotation.x = i / 6 * Math.PI * 2; nop.position.set(0, Math.cos(i / 6 * Math.PI * 2) * r, Math.sin(i / 6 * Math.PI * 2) * r); } G.traverse((m) => { if (m.isMesh) m.castShadow = true; }); eiland.add(G); return G; };
 
-  const chassis = new CANNON.Body({ mass: 70, allowSleep: false, angularDamping: 0.4 });
-  chassis.addShape(new CANNON.Box(new CANNON.Vec3(0.55, 0.32, 1.1)), new CANNON.Vec3(0, 0.15, -0.05));
-  const auto = new CANNON.RaycastVehicle({ chassisBody: chassis, indexRightAxis: 0, indexUpAxis: 1, indexForwardAxis: 2 });
-  const WIELEN = [[0.55, -0.1, 0.78, 0.32, 0.22], [-0.55, -0.1, 0.78, 0.32, 0.22], [0.72, 0.1, -0.62, 0.52, 0.34], [-0.72, 0.1, -0.62, 0.52, 0.34]];
-  WIELEN.forEach(([x, y, z, r, b]) => {
-    auto.addWheel({ radius: r, directionLocal: new CANNON.Vec3(0, -1, 0), axleLocal: new CANNON.Vec3(-1, 0, 0), chassisConnectionPointLocal: new CANNON.Vec3(x, y, z),
-      suspensionStiffness: 28, suspensionRestLength: 0.35, frictionSlip: 2.6, dampingRelaxation: 2.4, dampingCompression: 4.2, maxSuspensionForce: 1e5, rollInfluence: 0.01, maxSuspensionTravel: 0.35, customSlidingRotationalSpeed: -30, useCustomSlidingRotationalSpeed: true });
-    wielMeshes.push(maakWiel(r, b));
-  });
-  auto.addToWorld(fys);
-  // speelgoedgevoel: de tractor wil altijd weer rechtop, zoals Bruno's auto
-  const recht = new CANNON.Vec3();
-  fys.addEventListener("preStep", () => {
-    chassis.quaternion.vmult(new CANNON.Vec3(0, 1, 0), recht);
-    const kracht = 900;
-    chassis.torque.x += -recht.z * kracht; chassis.torque.z += recht.x * kracht;
-    chassis.angularVelocity.x *= 0.97; chassis.angularVelocity.z *= 0.97;
-  });
+  // De tractor rijdt "arcade", zoals een speelgoedauto: hij volgt zelf het terrein en kan dus nooit
+  // ergens op vastlopen. Een onzichtbaar kinematisch blok duwt de losse dingen opzij.
+  const chassis = new CANNON.Body({ mass: 0, type: CANNON.Body.KINEMATIC });
+  chassis.addShape(new CANNON.Box(new CANNON.Vec3(0.6, 0.45, 1.15)), new CANNON.Vec3(0, 0.6, -0.05));
+  fys.addBody(chassis);
+  romp.position.y = 0.1;
+  const WIELEN = [[0.55, 0.78, 0.32, 0.22], [-0.55, 0.78, 0.32, 0.22], [0.72, -0.62, 0.52, 0.34], [-0.72, -0.62, 0.52, 0.34]];
+  WIELEN.forEach(([x, z, r, b]) => { const G = maakWiel(r, b); trekker.add(G); G.position.set(x, r, z); G.userData.r = r; wielMeshes.push(G); });
+  // wat vaststaat (stammen, gebouwen, lantaarnpalen) als cirkels op de grond
+  const STATISCH = LANTAARNS.map((L) => ({ x: L.x, z: L.z, r: 0.12 }));
+  // hoogte van de grond, inclusief de schansen
+  function grond(x, z) {
+    if (Math.hypot(x, z) > R - 0.4) return -60; // over de rand: je valt van het eiland
+    let h = hoogte(x, z);
+    for (const S of SCHANSEN) {
+      const dx = x - S.x, dz = z - S.z, u = dx * Math.sin(S.rot) + dz * Math.cos(S.rot), w = dx * Math.cos(S.rot) - dz * Math.sin(S.rot);
+      if (Math.abs(w) < 1.2 && Math.abs(u) < 1.8) h = Math.max(h, hoogte(S.x, S.z) + (u + 1.8) * Math.sin(0.28));
+    }
+    return h;
+  }
   const START = 230;
-  function zetTerug() {
-    const p = hoofdPad[START], r = padRichting(START);
-    chassis.position.set(p.x, hoogte(p.x, p.z) + 1.2, p.z); chassis.quaternion.setFromEuler(0, r, 0);
-    chassis.velocity.setZero(); chassis.angularVelocity.setZero();
+  const T = { x: 0, z: 0, y: 0, vy: 0, yaw: 0, v: 0, lucht: false, pitch: 0, roll: 0, draai: 0 };
+  const K = { x: 0, z: 0, v: 0 }, vooruit = { x: 0, z: 1 };
+  function zetTerug(dichtbij = false) {
+    let i = START; // gevallen? dan terug op het dichtstbijzijnde stuk pad
+    if (dichtbij) { let best = 1e9; hoofdPad.forEach((q, j) => { const d = (q.x - T.x) ** 2 + (q.z - T.z) ** 2; if (d < best) { best = d; i = j; } }); }
+    const p = hoofdPad[i];
+    Object.assign(T, { x: p.x, z: p.z, y: hoogte(p.x, p.z), vy: 0, v: 0, yaw: padRichting(i), lucht: false });
   }
   zetTerug();
-  const K = { x: chassis.position.x, z: chassis.position.z, v: 0 };
-  let stuurHoek = 0, opZijSinds = 0, inWater = false;
-  const vooruit = new CANNON.Vec3(), omhoog = new CANNON.Vec3();
+  let stuurHoek = 0, inWater = false;
+  const vorige = new CANNON.Vec3(), eul = new THREE.Euler(0, 0, 0, "YXZ"), qq = new THREE.Quaternion();
   function rijden(dt) {
+    dt = Math.min(dt, 0.05); if (!(dt > 0.0005)) return;
     const gas = spelen ? (toets.arrowup || toets.w ? 1 : 0) - (toets.arrowdown || toets.s ? 1 : 0) : 0;
     const stuur = spelen ? (toets.arrowleft || toets.a ? 1 : 0) - (toets.arrowright || toets.d ? 1 : 0) : 0;
-    chassis.quaternion.vmult(new CANNON.Vec3(0, 0, 1), vooruit);
-    const snel = chassis.velocity.dot(vooruit);
-    stuurHoek += (stuur * mix(0.6, 0.32, clamp(Math.abs(snel) / 10)) - stuurHoek) * Math.min(1, dt * 10);
-    const max = inWater ? 3 : 6, kracht = Math.abs(snel) > max && Math.sign(snel) === gas ? 0 : gas * (gas < 0 && snel > 0.5 ? 0 : 380) * (inWater ? 0.6 : 1);
-    auto.applyEngineForce(-kracht, 2); auto.applyEngineForce(-kracht, 3); // in cannon duwt een negatieve kracht vooruit
-    auto.setSteeringValue(stuurHoek, 0); auto.setSteeringValue(stuurHoek, 1);
-    const rem = gas < 0 && snel > 0.5 ? 6 : gas === 0 ? (spelen ? 1.2 : 4) : 0;
-    for (let i = 0; i < 4; i++) auto.setBrake(rem, i);
-    if (toets[" "]) for (let i = 0; i < 4; i++) auto.setBrake(10, i);
-    K.v = snel;
+    const max = inWater ? 3 : 6;
+    stuurHoek += (stuur - stuurHoek) * Math.min(1, dt * 8);
+    if (!T.lucht) {
+      if (toets[" "]) T.v *= 1 - Math.min(1, dt * 6);
+      else if (gas > 0) T.v += (T.v < 0 ? 12 : 6) * dt;
+      else if (gas < 0) T.v -= (T.v > 0 ? 12 : 4) * dt;
+      else T.v *= 1 - Math.min(1, dt * 2.5);
+      T.v = clamp(T.v, -3, max);
+      T.yaw += stuurHoek * clamp(T.v / 1.2, -1, 1) * 1.9 * dt;
+    }
+    vooruit.x = Math.sin(T.yaw); vooruit.z = Math.cos(T.yaw);
+    let nx = T.x + vooruit.x * T.v * dt, nz = T.z + vooruit.z * T.v * dt;
+    // tegen een stam of gebouw: je glijdt er langs en verliest vaart
+    for (const c of STATISCH) {
+      const dx = nx - c.x, dz = nz - c.z, rr = c.r + 0.6, d = Math.hypot(dx, dz);
+      if (d < rr && d > 1e-4) {
+        nx = c.x + dx / d * rr; nz = c.z + dz / d * rr;
+        const kop = -(vooruit.x * dx + vooruit.z * dz) / d * Math.sign(T.v); // 1 = recht erop, 0 = er langs
+        if (kop > 0.9) T.v *= 1 - Math.min(1, dt * 2);
+      }
+    }
+    const g = grond(nx, nz);
+    if (T.lucht) {
+      T.vy -= 18 * dt; T.y += T.vy * dt;
+      if (T.y <= g) { T.y = g; T.lucht = false; T.vy = 0; }
+    } else {
+      const gv = (g - T.y) / dt; // hoe snel de grond onder je stijgt of zakt
+      if (gv < T.vy - 2.5 && T.vy > 0.5 || g < T.y - 0.6) { T.lucht = true; T.y += T.vy * dt; } // van een schans of een richel af: even vliegen
+      else { T.vy = T.vy + (clamp(gv, -20, 20) - T.vy) * 0.5; T.y = g; }
+    }
+    T.x = nx; T.z = nz;
+    if (T.y < -12) zetTerug(true);
+    // stand: helt mee met de helling, in de lucht kantelt hij langzaam terug
+    const ca = Math.cos(T.yaw), sa = Math.sin(T.yaw);
+    if (!T.lucht) {
+      const hf = grond(T.x + sa * 1.1, T.z + ca * 1.1), hb = grond(T.x - sa * 1.1, T.z - ca * 1.1), hr = grond(T.x + ca * 1.1, T.z - sa * 1.1), hl = grond(T.x - ca * 1.1, T.z + sa * 1.1);
+      T.pitch += (clamp(-Math.atan2(hf - hb, 2.2), -0.4, 0.4) - T.pitch) * Math.min(1, dt * 8);
+      T.roll += (clamp(Math.atan2(hr - hl, 2.2), -0.3, 0.3) - T.roll) * Math.min(1, dt * 8);
+    } else { T.pitch += (clamp(-T.vy * 0.05, -0.5, 0.5) - T.pitch) * dt * 3; T.roll *= 1 - dt * 2; }
+    eul.set(T.pitch, T.yaw, T.roll); qq.setFromEuler(eul);
+    // het onzichtbare blok: positie en snelheid, zodat het duwt
+    vorige.copy(chassis.position);
+    chassis.position.set(T.x, T.y, T.z); chassis.quaternion.set(qq.x, qq.y, qq.z, qq.w);
+    chassis.velocity.set((T.x - vorige.x) / dt, (T.y - vorige.y) / dt, (T.z - vorige.z) / dt);
+    if (chassis.velocity.length() > 30) chassis.velocity.setZero();
+    K.v = T.v;
   }
   // ---------- opdrachten: kleine uitdagingen met een melding bovenin, zoals bij Bruno ----------
   const OPDRACHTEN = {
@@ -747,7 +788,7 @@ if (renderer) {
   function opdrachtenOp(dt, p) {
     if (!spelen) return;
     if (inWater) gehaald("poel");
-    losSinds = auto.wheelInfos.every((w) => !w.isInContact) ? losSinds + dt : 0; if (losSinds > 0.35) gehaald("lucht");
+    losSinds = T.lucht ? losSinds + dt : 0; if (losSinds > 0.35) gehaald("lucht");
     if ((opdrKlok += dt) < 0.3) return; opdrKlok = 0;
     if (d2(PLEK.entree, p.x, p.z) < PLEK.entree.r + 2) gehaald("welkom");
     if (LETTERLIJVEN.filter((b) => { b.quaternion.vmult(oud, letterOp); return letterOp.y < 0.6; }).length >= 5) gehaald("letters");
@@ -756,15 +797,12 @@ if (renderer) {
   function naStap(dt, t) {
     const p = chassis.position;
     K.x = p.x; K.z = p.z;
-    trekker.position.set(p.x, p.y, p.z); trekker.quaternion.set(chassis.quaternion.x, chassis.quaternion.y, chassis.quaternion.z, chassis.quaternion.w);
-    auto.wheelInfos.forEach((w, i) => { auto.updateWheelTransform(i); const tf = w.worldTransform; wielMeshes[i].position.set(tf.position.x, tf.position.y, tf.position.z); wielMeshes[i].quaternion.set(tf.quaternion.x, tf.quaternion.y, tf.quaternion.z, tf.quaternion.w); });
-    // gevallen of op zijn kant: na even terug op het pad
-    chassis.quaternion.vmult(new CANNON.Vec3(0, 1, 0), omhoog);
-    if (omhoog.y < 0.5) { opZijSinds += dt; } else opZijSinds = 0;
-    if (p.y < -12 || opZijSinds > 1.5) { zetTerug(); opZijSinds = 0; }
+    trekker.position.set(T.x, T.y, T.z); trekker.quaternion.copy(qq);
+    T.draai += T.v * dt;
+    wielMeshes.forEach((G, i) => { G.rotation.set(T.draai / G.userData.r, i < 2 ? stuurHoek * 0.45 : 0, 0, "YXZ"); });
     // door de poel: spetters en tegenwerking
     inWater = d2(POEL, p.x, p.z) < POEL.r * 0.95;
-    if (inWater) { chassis.velocity.scale(1 - Math.min(0.5, dt * 1.4), chassis.velocity); if (Math.abs(K.v) > 0.8) spetter(p.x, p.z, Math.abs(K.v)); }
+    if (inWater) { if (Math.abs(K.v) > 0.8) spetter(p.x, p.z, Math.abs(K.v)); }
     opdrachtenOp(dt, p);
     for (const o of LOS) { // losse dingen bijwerken; wat van het eiland valt komt later terug
       if (o.b.sleepState === CANNON.Body.SLEEPING && !o.weg) continue;
