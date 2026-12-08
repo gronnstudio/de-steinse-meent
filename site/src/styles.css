@@ -95,7 +95,7 @@ main,.voet{position:relative;z-index:2}
 .regel{display:block;overflow:hidden;padding-bottom:.14em;margin-bottom:-.14em}
 .regel>span{display:block;transform:translateY(105%) rotate(4deg);transform-origin:0 100%;transition:transform 1.2s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--i) * .09s + .1s)}
 .in .regel>span{transform:none}
-.regel .grad{display:inline-block}
+.regel .grad{display:inline-block;padding-right:.12em;margin-right:-.12em}
 /* Kiemen: het gekleurde woord staat eerst als omtrek (plan, zoals de vooruitblik op de routekaart)
    en loopt dan van onderen vol met kleur, als sap dat omhoog trekt. */
 .regel .grad{background-size:100% 0%;background-repeat:no-repeat;background-position:0 100%;-webkit-text-stroke:1px var(--lila);transition:background-size 1.5s cubic-bezier(.65,0,.35,1) .8s,-webkit-text-stroke-color .8s 2s}
