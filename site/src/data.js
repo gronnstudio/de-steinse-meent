@@ -43,4 +43,4 @@ export const MIJLPALEN = [
   { j: 2040, w: "2040", t: "Een bos van Stein", d: "Tonnen oogst per jaar en een plek die bij het dorp hoort.", v: 1 },
 ];
 
-export const ROLLEN = ["een tegel claimen bij de lancering", "meentlid worden", "in het kernteam of bestuur", "als school of zorgpartner meedoen", "grond aanbieden", "sponsoren als bedrijf"];
+export const ROLLEN = ["een tegel claimen", "meentlid worden", "in het kernteam of bestuur", "als school of zorgpartner meedoen", "grond aanbieden", "sponsoren als bedrijf"];

@@ -24,6 +24,9 @@ function useRegie() {
       // voortgang door de routekaart, 0..1
       const rk = document.getElementById("tijdlijn")?.getBoundingClientRect();
       S.route = rk ? Math.min(1, Math.max(0, (innerHeight / 3 - rk.top) / Math.max(1, rk.height - innerHeight * 0.66))) : 0;
+      // de stengel langs de routekaart groeit mee met scrollen
+      const ol = document.querySelector(".route");
+      if (ol) { const ro = ol.getBoundingClientRect(); ol.style.setProperty("--groei", Math.min(1, Math.max(0, (innerHeight * 0.65 - ro.top) / ro.height)).toFixed(3)); }
       const voet = document.querySelector(".voet");
       S.voet = !!voet && voet.getBoundingClientRect().top < innerHeight * 0.9;
       raf = requestAnimationFrame(tik);
@@ -138,7 +141,7 @@ function Muur() {
 
 // ───────── formulier ─────────
 function Formulier() {
-  const [stand, zetStand] = useState({ s: "rust" });
+  const [stand, zetStand] = useState({ s: typeof location !== "undefined" && location.search.includes("aangemeld") ? "klaar" : "rust" });
   const verstuur = async (e) => {
     e.preventDefault();
     const f = e.currentTarget;
@@ -151,15 +154,19 @@ function Formulier() {
       if (!r.ok || j.success === false || j.success === "false") throw new Error(j.message || r.status);
       f.reset();
       zetStand({ s: "klaar" });
-    } catch {
-      const body = `Naam: ${data.naam}\nE-mail: ${data.email}\nIk wil: ${data.rol}`;
-      zetStand({ s: "fout", mail: `mailto:hello@gronn.studio?subject=${encodeURIComponent("Aanmelding De Steinse Meent")}&body=${encodeURIComponent(body)}` });
+    } catch (fout) {
+      // Lukt het via de achtergrond niet (bv. formulier nog niet geactiveerd of verzoek
+      // geblokkeerd), dan gewoon als normaal formulier versturen. FormSubmit stuurt je
+      // daarna terug naar deze pagina (_next).
+      console.warn("Aanmelden via fetch mislukt, val terug op gewoon versturen:", fout);
+      f.submit();
     }
   };
   return (
     <form className="form rijs" onSubmit={verstuur} action="https://formsubmit.co/hello@gronn.studio" method="POST">
       <input type="hidden" name="_subject" value="Aanmelding De Steinse Meent" />
       <input type="hidden" name="_template" value="table" />
+      <input type="hidden" name="_next" value="https://desteinsemeent.nl/?aangemeld#meedoen" />
       <input type="text" name="_honey" className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <label>Naam<input type="text" name="naam" required autoComplete="name" /></label>
       <label>E-mail<input name="email" type="email" required autoComplete="email" /></label>
@@ -169,7 +176,6 @@ function Formulier() {
         {stand.s === "rust" && "We gebruiken je gegevens alleen om je over De Steinse Meent te mailen. Afmelden kan altijd."}
         {stand.s === "bezig" && "Versturen…"}
         {stand.s === "klaar" && "Bedankt! Je staat op de lijst. Je hoort van ons zodra de crowdfunding opent."}
-        {stand.s === "fout" && <>Versturen lukte niet. <a href={stand.mail}>Stuur je aanmelding per mail</a>.</>}
       </p>
     </form>
   );

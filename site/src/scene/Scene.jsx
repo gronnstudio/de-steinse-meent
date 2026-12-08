@@ -17,7 +17,8 @@ const STANDEN = {
   verhaal: { appel: { x: 0.6, y: 0.25, z: -1, s: 0.62, r: [0.6, 2.4, 0.2] }, varen: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, peer: { x: 0.78, y: -0.5, z: 0, s: 0.9, r: [0.2, 2.6, -0.4], o: 1 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
   brief: { appel: { x: -0.45, y: 0.05, z: -0.6, s: 0.8, r: [0.1, 4.2, -0.3] }, varen: { x: -0.8, y: -0.85, z: -0.4, s: 1.1, o: 1 }, peer: { x: -0.78, y: 0.6, z: -1.3, s: 0.8, r: [-0.2, 2, 0.4], o: 1 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
   muur: { appel: { x: 0.86, y: 0.7, z: -1.6, s: 0.38, r: [0.5, 6, 0.4] }, varen: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, peer: { x: -1.3, y: 1, z: 0, s: 0.5, o: 0 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
-  tijdlijn: { appel: { x: 0.7, y: 0.35, z: -0.8, s: 0.55, r: [-0.2, 7.6, 0.1] }, varen: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, peer: { x: 0.74, y: -0.45, z: 0, s: 0.9, r: [0.2, 2.2, -0.5], o: 1 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
+  // Routekaart: de appel hangt onder het blad, valt en belandt in de mand (zie Ding)
+  tijdlijn: { appel: { x: 0.78, y: 0.5, z: 0, s: 0.26, r: [0.1, 7.6, 0] }, varen: { x: 0.8, y: 0.9, z: -0.4, s: 0.95, r: [Math.PI + 0.35, 0.5, 0.25], o: 1, m: { x: 0.9, y: 0.95, s: 0.5 } }, peer: { x: -1.3, y: 1, z: 0, s: 0.5, o: 0 }, mand: { x: 0.74, y: -0.6, z: 0, s: 0.72, r: [0.45, 0.9, 0], o: 1, m: { x: 0.66, y: -0.68, s: 0.34 } } },
   geld: { appel: { x: 0.86, y: 0.7, z: -1.6, s: 0.38, r: [0.4, 9, -0.2] }, varen: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, peer: { x: -1.3, y: 1, z: 0, s: 0.5, o: 0 }, mand: { x: 0.9, y: -0.78, z: 0, s: 0.55, r: [0.4, 0.9, 0], o: 1 } },
   meedoen: { appel: { x: 0.7, y: 0.6, z: -1, s: 0.42, r: [0.15, 10.6, 0] }, varen: { x: -0.95, y: -0.9, z: -0.5, s: 1, o: 1 }, peer: { x: 0.42, y: 0.72, z: -1.6, s: 0.6, r: [0.2, 1.2, -0.4], o: 1 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
 };
@@ -25,19 +26,11 @@ const STANDEN = {
 // Bij de voet: de appel naast de naam, de rest weg.
 const VOET = { appel: { x: 0.86, y: 0.42, z: -0.8, s: 0.4, r: [0.3, 12.4, 0.1], m: { x: 0.62, y: 0.55, s: 0.24 } }, weg: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } };
 
-// Hoe groen de appel is (0 = rijp rood, 1 = jong groen). Langs de routekaart rijpt hij.
-const GROEN = { value: 0 };
-function maakRijpbaar(mat) {
-  mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uGroen = GROEN;
-    sh.fragmentShader = "uniform float uGroen;\n" + sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
-      float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum) * vec3(0.8, 1.9, 0.4), uGroen);`);
-  };
-}
+// Alle dingen op naam, zodat de appel weet waar de mand staat.
+const DINGEN = {};
 
 // Laadt een Poly Haven-model en zet het op zijn midden, met hoogte `maat`.
-function Model({ naam, maat, knoop, rijp }) {
+function Model({ naam, maat, knoop }) {
   const { scene } = useGLTF(MODEL(naam));
   const kloon = useMemo(() => {
     // knoop: één ding uit een model met meer dingen (één peer uit de stapel)
@@ -46,15 +39,16 @@ function Model({ naam, maat, knoop, rijp }) {
     const box = new THREE.Box3().setFromObject(k), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
     k.position.sub(c);
     const g = new THREE.Group(); g.add(k); g.scale.setScalar(maat / Math.max(s.x, s.y, s.z));
-    k.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.envMapIntensity = 1.1; if (rijp) maakRijpbaar(o.material); } });
+    k.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.envMapIntensity = 1.1; } });
     return g;
-  }, [scene, maat, knoop, rijp]);
+  }, [scene, maat, knoop]);
   return <primitive object={kloon} />;
 }
 
 // Een ding dat soepel naar zijn stand voor de huidige sectie glijdt.
 function Ding({ id, naam, maat, knoop, draai = 0.12, children }) {
   const ref = useRef(), binnen = useRef();
+  useLayoutEffect(() => { DINGEN[id] = ref.current; }, [id]);
   const { viewport, size } = useThree();
   const tijd = useRef(0);
   useLayoutEffect(() => {
@@ -71,6 +65,7 @@ function Ding({ id, naam, maat, knoop, draai = 0.12, children }) {
     // telefoon: kleiner en naar de rand, zodat de tekst leesbaar blijft
     let tx = doel.x * v.width / 2 * (smal && !doel.m ? 1.15 : 1), ty = doel.y * v.height / 2, tz = doel.z;
     let sc = doel.s * (smal && !doel.m ? 0.6 : 1) * (doel.o === 0 ? 0.6 : 1);
+    let snel = 1.6, slinger = 0;
     if (id === "appel") {
       const v0 = viewport.getCurrentViewport(state.camera, [0, 0, 0]);
       // Meentmuur: de appel landt op jouw tegel
@@ -78,11 +73,18 @@ function Ding({ id, naam, maat, knoop, draai = 0.12, children }) {
         tx = (S.tegel.x / size.width - 0.5) * v0.width; ty = -(S.tegel.y / size.height - 0.5) * v0.height; tz = 0;
         sc = (S.tegel.w * 2.6 / size.height) * v0.height / maat;
       }
-      // Routekaart: klein en groen bovenaan, groot en rood onderaan
-      if (S.sectie === "tijdlijn" && !S.voet) sc = (smal ? 0.18 : 0.28) + S.route * (smal ? 0.16 : 0.42);
-      GROEN.value = damp(GROEN.value, S.sectie === "tijdlijn" && !S.voet ? 1 - S.route : 0, S.still ? 1000 : 3, dt);
+      // Routekaart: hangt eerst onder het blad, valt halverwege en landt in de mand
+      if (S.sectie === "tijdlijn" && !S.voet) {
+        const mand = DINGEN.mand, val = Math.min(1, Math.max(0, (S.route - 0.3) / 0.4));
+        const hx = (smal ? 0.72 : 0.78) * v0.width / 2, hy = (smal ? 0.62 : 0.5) * v0.height / 2;
+        const mx = mand ? mand.position.x : hx, my = mand ? mand.position.y + mand.scale.x * 1.9 * 0.1 : -v0.height / 3;
+        tx = hx + (mx - hx) * val; ty = hy + (my - hy) * val * val; tz = -0.25 * val; // net achter de voorrand van de mand
+        sc = smal ? 0.1 : 0.2;
+        snel = val > 0 && val < 1 ? 14 : 6;
+        slinger = 1 - val;
+      }
     }
-    const k = S.still ? 1000 : 1.6;
+    const k = S.still ? 1000 : snel;
     const g = ref.current;
     g.position.x = damp(g.position.x, tx, k, dt);
     g.position.y = damp(g.position.y, ty, k, dt);
@@ -91,7 +93,7 @@ function Ding({ id, naam, maat, knoop, draai = 0.12, children }) {
     if (doel.r) {
       g.rotation.x = damp(g.rotation.x, doel.r[0] + S.pointer[1] * 0.25, k, dt);
       g.rotation.y = damp(g.rotation.y, doel.r[1] + S.pointer[0] * 0.4, k, dt);
-      g.rotation.z = damp(g.rotation.z, doel.r[2], k, dt);
+      g.rotation.z = damp(g.rotation.z, doel.r[2] + Math.sin(tijd.current * 1.6) * 0.14 * slinger, k, dt);
     }
     // zichtbaarheid
     const o = doel.o ?? 1;
@@ -104,7 +106,7 @@ function Ding({ id, naam, maat, knoop, draai = 0.12, children }) {
   return (
     <group ref={ref}>
       <Float speed={S.still ? 0 : 1.4} rotationIntensity={0.25} floatIntensity={0.6}>
-        <group ref={binnen}>{naam ? <Model naam={naam} maat={maat} knoop={knoop} rijp={id === "appel"} /> : children}</group>
+        <group ref={binnen}>{naam ? <Model naam={naam} maat={maat} knoop={knoop} /> : children}</group>
       </Float>
     </group>
   );

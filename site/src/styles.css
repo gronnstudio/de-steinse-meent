@@ -96,6 +96,10 @@ main,.voet{position:relative;z-index:2}
 .regel>span{display:block;transform:translateY(105%) rotate(4deg);transform-origin:0 100%;transition:transform 1.2s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--i) * .09s + .1s)}
 .in .regel>span{transform:none}
 .regel .grad{display:inline-block}
+/* Kiemen: het gekleurde woord staat eerst als omtrek (plan, zoals de vooruitblik op de routekaart)
+   en loopt dan van onderen vol met kleur, als sap dat omhoog trekt. */
+.regel .grad{background-size:100% 0%;background-repeat:no-repeat;background-position:0 100%;-webkit-text-stroke:1px var(--lila);transition:background-size 1.5s cubic-bezier(.65,0,.35,1) .8s,-webkit-text-stroke-color .8s 2s}
+.in .regel .grad{background-size:100% 100%;-webkit-text-stroke-color:transparent}
 
 /* oprijzen */
 .rijs{opacity:0;transform:translateY(40px);transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1)}
@@ -166,7 +170,10 @@ main,.voet{position:relative;z-index:2}
 @media(max-width:960px){.muur{grid-template-columns:1fr;grid-template-areas:"kaart" "kies" "akte" "meter"}.akte{position:relative;top:0}.plattegrond{gap:2px}}
 
 /* 03 routekaart */
-.route{list-style:none;margin:0;padding:0;max-width:900px;border-top:1px solid var(--lijn)}
+.route{list-style:none;margin:0;padding:0;max-width:900px;border-top:1px solid var(--lijn);position:relative}
+/* stengel die meegroeit met scrollen (--groei uit App.jsx) */
+.route::before{content:"";position:absolute;left:-28px;top:0;width:2px;height:100%;border-radius:2px;background:linear-gradient(var(--geel),var(--blad) 60%,var(--blauw-hi));transform-origin:top;transform:scaleY(var(--groei,0))}
+@media(max-width:760px){.route::before{left:-12px}}
 .route li{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1.2fr);gap:8px 24px;align-items:baseline;padding:22px 0;border-bottom:1px solid var(--lijn)}
 .route li span{color:var(--geel)}
 .route li h3{font-size:clamp(1.4rem,2.6vw,2.1rem);letter-spacing:-.03em}
@@ -209,7 +216,8 @@ main,.voet{position:relative;z-index:2}
 .form{padding:28px;border-radius:var(--r);background:var(--kaart);border:1px solid var(--kaart-r);display:grid;gap:14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .form label{display:grid;gap:6px;font-size:.86rem;color:var(--dim)}
 .form input,.form select{width:100%;min-width:0;min-height:52px;border-radius:14px;border:1px solid var(--lijn);background:rgba(255,255,255,.06);color:#fff;padding:0 14px;font:500 1rem var(--body)}
-.form select option{color:#111}
+.form select{color-scheme:dark;appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:44px;background:rgba(255,255,255,.06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffeb00' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/18px}
+.form select option{background:#1d1230;color:#fff}
 .form .knop{margin-top:6px}
 @media(max-width:860px){.meedoen{grid-template-columns:1fr}}
 
@@ -221,5 +229,6 @@ main,.voet{position:relative;z-index:2}
 /* minder beweging */
 html.gb-stil *,html.gb-stil *::before,html.gb-stil *::after{animation:none!important;transition:none!important}
 html.gb-stil .rijs,html.gb-stil .regel>span{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rijs,.regel>span{opacity:1;transform:none}}
+html.gb-stil .regel .grad{background-size:100% 100%;-webkit-text-stroke-color:transparent}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rijs,.regel>span{opacity:1;transform:none}.regel .grad{background-size:100% 100%;-webkit-text-stroke-color:transparent}}
 html.gb-contrast{--dim:#ece4f4;--kaart:rgba(20,10,34,.92)}
