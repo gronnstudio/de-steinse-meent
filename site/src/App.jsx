@@ -169,9 +169,9 @@ function Formulier() {
       <input type="hidden" name="_template" value="table" />
       <input type="hidden" name="_next" value="https://desteinsemeent.nl/?aangemeld#meedoen" />
       <input type="text" name="_honey" className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-      <label>Naam<input type="text" name="naam" required autoComplete="name" /></label>
-      <label>E-mail<input name="email" type="email" required autoComplete="email" /></label>
-      <label>Ik wil<select name="rol">{ROLLEN.map((r) => <option key={r}>{r}</option>)}</select></label>
+      <label>Naam<input type="text" name="naam" required autoComplete="name" placeholder="Bijv. Sanne de Vries" /></label>
+      <label>E-mail<input name="email" type="email" required autoComplete="email" placeholder="naam@voorbeeld.nl" /></label>
+      <label>Ik wil<select name="rol" required defaultValue=""><option value="" disabled>Kies wat je wilt doen</option>{ROLLEN.map((r) => <option key={r}>{r}</option>)}</select></label>
       <button className="knop geel" type="submit" disabled={stand.s === "bezig"}>Zet me op de lijst</button>
       <p className="fijn" aria-live="polite">
         {stand.s === "rust" && "We gebruiken je gegevens alleen om je over De Steinse Meent te mailen. Afmelden kan altijd."}
