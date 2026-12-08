@@ -17,8 +17,8 @@ const STANDEN = {
   verhaal: { appel: { x: 0.6, y: 0.25, z: -1, s: 0.62, r: [0.6, 2.4, 0.2] }, varen: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, peer: { x: 0.78, y: -0.5, z: 0, s: 0.9, r: [0.2, 2.6, -0.4], o: 1 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
   brief: { appel: { x: -0.45, y: 0.05, z: -0.6, s: 0.8, r: [0.1, 4.2, -0.3] }, varen: { x: -0.8, y: -0.85, z: -0.4, s: 1.1, o: 1 }, peer: { x: -0.78, y: 0.6, z: -1.3, s: 0.8, r: [-0.2, 2, 0.4], o: 1 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
   muur: { appel: { x: 0.86, y: 0.7, z: -1.6, s: 0.38, r: [0.5, 6, 0.4] }, varen: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, peer: { x: -1.3, y: 1, z: 0, s: 0.5, o: 0 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
-  // Routekaart: de appel hangt onder het blad, valt en belandt in de mand (zie Ding)
-  tijdlijn: { appel: { x: 0.78, y: 0.5, z: 0, s: 0.26, r: [0.1, 7.6, 0] }, varen: { x: 0.8, y: 0.9, z: -0.4, s: 0.95, r: [Math.PI + 0.35, 0.5, 0.25], o: 1, m: { x: 0.9, y: 0.95, s: 0.5 } }, peer: { x: -1.3, y: 1, z: 0, s: 0.5, o: 0 }, mand: { x: 0.74, y: -0.6, z: 0, s: 0.72, r: [0.45, 0.9, 0], o: 1, m: { x: 0.66, y: -0.68, s: 0.34 } } },
+  // Routekaart: de appel zweeft, valt en belandt in de mand (zie Ding)
+  tijdlijn: { appel: { x: 0.78, y: 0.5, z: 0, s: 0.26, r: [0.1, 7.6, 0] }, varen: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, peer: { x: -1.3, y: 1, z: 0, s: 0.5, o: 0 }, mand: { x: 0.74, y: -0.6, z: 0, s: 0.72, r: [0.45, 0.9, 0], o: 1, m: { x: 0.66, y: -0.68, s: 0.34 } } },
   geld: { appel: { x: 0.86, y: 0.7, z: -1.6, s: 0.38, r: [0.4, 9, -0.2] }, varen: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, peer: { x: -1.3, y: 1, z: 0, s: 0.5, o: 0 }, mand: { x: 0.9, y: -0.78, z: 0, s: 0.55, r: [0.4, 0.9, 0], o: 1 } },
   meedoen: { appel: { x: 0.7, y: 0.6, z: -1, s: 0.42, r: [0.15, 10.6, 0] }, varen: { x: -0.95, y: -0.9, z: -0.5, s: 1, o: 1 }, peer: { x: 0.42, y: 0.72, z: -1.6, s: 0.6, r: [0.2, 1.2, -0.4], o: 1 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
 };
@@ -73,7 +73,7 @@ function Ding({ id, naam, maat, knoop, draai = 0.12, children }) {
         tx = (S.tegel.x / size.width - 0.5) * v0.width; ty = -(S.tegel.y / size.height - 0.5) * v0.height; tz = 0;
         sc = (S.tegel.w * 2.6 / size.height) * v0.height / maat;
       }
-      // Routekaart: hangt eerst onder het blad, valt halverwege en landt in de mand
+      // Routekaart: zweeft eerst, valt halverwege en landt in de mand
       if (S.sectie === "tijdlijn" && !S.voet) {
         const mand = DINGEN.mand, val = Math.min(1, Math.max(0, (S.route - 0.3) / 0.4));
         const hx = (smal ? 0.72 : 0.78) * v0.width / 2, hy = (smal ? 0.62 : 0.5) * v0.height / 2;
