@@ -4,7 +4,9 @@ import { EffectComposer, Bloom, Vignette, Noise, ToneMapping } from "@react-thre
 import { ToneMappingMode, BlendFunction } from "postprocessing";
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { S, onTiles } from "../store.js";
+import { S, T, onTiles } from "../store.js";
+import { Physics } from "@react-three/rapier";
+import { Rijden } from "./Trekker.jsx";
 import { COLS, ROWS, TEGEL, STATIONS, zone, ZONES, tegelPos } from "../data.js";
 import { maakPlan, rnd } from "./plan.js";
 
@@ -147,14 +149,17 @@ function Gras() {
     geo.instanceCount = N;
     const mat = new THREE.ShaderMaterial({
       side: THREE.DoubleSide, fog: true,
-      uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 }, uNacht: { value: 0 }, uZon: { value: new THREE.Color("#ffc48a") } }]),
-      vertexShader: `attribute vec3 aOff; attribute float aRot, aH, aTint; uniform float uTime; varying float vY, vT; varying vec3 vW;
+      uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTrek: { value: new THREE.Vector2(999, 999) }, uTime: { value: 0 }, uNacht: { value: 0 }, uZon: { value: new THREE.Color("#ffc48a") } }]),
+      vertexShader: `attribute vec3 aOff; attribute float aRot, aH, aTint; uniform float uTime; uniform vec2 uTrek; varying float vY, vT; varying vec3 vW;
         #include <fog_pars_vertex>
         void main(){ vec3 p = position; float y = uv.y; p.x *= (1.0 - y*0.9); p.y *= aH;
           float c = cos(aRot), s = sin(aRot); p = vec3(p.x*c, p.y, p.x*s);
           vec3 w = aOff + p;
           float wave = sin(uTime*1.1 + aOff.x*0.18 + aOff.z*0.11) + 0.45*sin(uTime*2.3 + aOff.x*0.7 + aOff.z*0.4);
           w.x += wave*0.16*y*y*aH; w.z += wave*0.07*y*y*aH;
+          vec2 dt2 = aOff.xz - uTrek; float dd = length(dt2);
+          float duw = (1.0 - smoothstep(0.6, 2.2, dd)) * y * aH;
+          w.xz += normalize(dt2 + 0.0001) * duw * 0.9; w.y -= duw * 0.55;
           vY = y; vT = aTint; vW = w;
           vec4 mvPosition = viewMatrix * vec4(w, 1.0); gl_Position = projectionMatrix * mvPosition;
           #include <fog_vertex>
@@ -175,7 +180,7 @@ function Gras() {
     });
     return { geo, mat };
   }, [N]);
-  useFrame((st) => { mat.uniforms.uTime.value = S.still ? 0 : st.clock.elapsedTime; mat.uniforms.uNacht.value = sfeer.nacht; });
+  useFrame((st) => { mat.uniforms.uTime.value = S.still ? 0 : st.clock.elapsedTime; mat.uniforms.uNacht.value = sfeer.nacht; mat.uniforms.uTrek.value.set(T.x, T.z); });
   return <mesh geometry={geo} material={mat} frustumCulled={false} />;
 }
 
@@ -485,18 +490,29 @@ function Camera() {
   useFrame((st, dt) => {
     dt = Math.min(dt, 0.1);
     const st0 = STATIONS[S.station] || STATIONS[0], t = smoothstep(S.t, 0, 1);
-    tp.fromArray(st0.van.p).lerp(td.fromArray(st0.naar.p), t);
-    const tdoel = new THREE.Vector3().fromArray(st0.van.d).lerp(new THREE.Vector3().fromArray(st0.naar.d), t);
+    const tdoel = new THREE.Vector3();
+    if (S.station === 0) {
+      // rijden: vaste schuine blik van boven, zoals bij Bruno
+      tp.set(T.x + 13, 17, T.z + 19);
+      tdoel.set(T.x, 0.8, T.z);
+    } else if (st0.pad) {
+      const k = st0.pad.length - 1, f = t * k, i = Math.min(k - 1, Math.floor(f)), u = smoothstep(f - i, 0, 1);
+      tp.fromArray(st0.pad[i].p).lerp(td.fromArray(st0.pad[i + 1].p), u);
+      tdoel.fromArray(st0.pad[i].d).lerp(td.fromArray(st0.pad[i + 1].d), u);
+    } else {
+      tp.fromArray(st0.van.p).lerp(td.fromArray(st0.naar.p), t);
+      tdoel.fromArray(st0.van.d).lerp(td.fromArray(st0.naar.d), t);
+    }
     // smal scherm: verder weg, zodat het perceel past
     const aspect = size.width / size.height;
     if (aspect < 1) tp.sub(tdoel).multiplyScalar(lerp(1.55, 1, smoothstep(aspect, 0.5, 1))).add(tdoel);
-    if (!S.still) {
+    if (!S.still && S.station !== 0) {
       const tijd = st.clock.elapsedTime;
       tp.x += Math.sin(tijd * 0.11) * 0.8 + S.pointer[0] * 1.2;
       tp.y += Math.sin(tijd * 0.17) * 0.25 - S.pointer[1] * 0.6;
     }
     const jaarDoel = lerp(st0.jaar[0], st0.jaar[1], st0.jaar[0] === st0.jaar[1] ? 0 : smoothstep(S.t, 0.08, 0.92));
-    const k = S.still || eerste.current ? 1000 : 2.2;
+    const k = S.still || eerste.current ? 1000 : S.station === 0 ? 4 : 1.6;
     eerste.current = false;
     camera.position.x = damp(camera.position.x, tp.x, k, dt);
     camera.position.y = damp(camera.position.y, tp.y, k, dt);
@@ -506,7 +522,7 @@ function Camera() {
     doel.current.z = damp(doel.current.z, tdoel.z, k, dt);
     camera.lookAt(doel.current);
     const scrub = st0.jaar[0] !== st0.jaar[1];
-    S.year = damp(S.year, jaarDoel, S.still ? 1000 : scrub ? 6 : 1.6, dt);
+    S.year = damp(S.year, jaarDoel, S.still ? 1000 : scrub ? 3 : 1.4, dt);
     // Weergave: Licht = gouden uur, Donker = blauwe uur
     const donker = document.documentElement.classList.contains("gb-donker");
     sfeer.nacht = damp(sfeer.nacht, donker ? lerp(st0.nacht, 1, 0.55) : st0.nacht * 0.7, 1.4, dt);
@@ -525,6 +541,9 @@ export default function World() {
       <Grond />
       <Gras />
       <Bos plan={plan} />
+      <Physics timeStep="vary">
+        <Rijden plan={plan} />
+      </Physics>
       <Dingen plan={plan} />
       <Heuvels />
       <Tegels />

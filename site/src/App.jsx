@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { S, setTiles } from "./store.js";
+import { S, T, setTiles, toets, op, zend, OPDRACHTEN, GEDAAN, gehaald } from "./store.js";
+import { PLEKKEN } from "./scene/plekken.js";
 import { COLS, ROWS, TIERS, BUDGET, MIJLPALEN, ROLLEN, ZONES, zone } from "./data.js";
 
 const World = lazy(() => import("./scene/World.jsx"));
@@ -14,6 +15,7 @@ function useRegie() {
     let raf;
     const tik = () => {
       S.still = stil() || location.search.includes("direct");
+      document.body.classList.toggle("rijdt", S.station === 0);
       const secs = document.querySelectorAll("[data-station]");
       const mid = innerHeight * 0.5;
       secs.forEach((el) => {
@@ -40,11 +42,109 @@ function useJaar(fn) {
   useEffect(() => { let raf; const loop = () => { fn(S.year); raf = requestAnimationFrame(loop); }; loop(); return () => cancelAnimationFrame(raf); }, [fn]);
 }
 
+
+// ───────── spelen: kaart, melding, knoppen ─────────
+function Kaart() {
+  const [id, zetId] = useState(null);
+  const knop = useRef();
+  useEffect(() => op("kaart", (i) => { S.kaart = true; zetId(i); gehaald("kaart"); if (i === "welkom") gehaald("welkom"); }), []);
+  const dicht = () => { S.kaart = false; zetId(null); };
+  useEffect(() => {
+    if (!id) return;
+    knop.current?.focus();
+    const esc = (e) => { if (e.key === "Escape" || (e.key === "Enter" && e.target === document.body)) { e.preventDefault(); dicht(); } };
+    addEventListener("keydown", esc); return () => removeEventListener("keydown", esc);
+  }, [id]);
+  const p = PLEKKEN.find((x) => x.id === id);
+  if (!p) return null;
+  return (
+    <div className="kaart-scherm" onClick={(e) => e.target === e.currentTarget && dicht()}>
+      <div className="kaart" role="dialog" aria-modal="true" aria-labelledby="kaart-t">
+        <p className="mono kaart-plek">{p.naam}</p>
+        <h3 id="kaart-t">{p.kop}</h3>
+        <p>{p.tekst}</p>
+        <div className="kaart-knoppen">
+          <a className="knop geel" href={p.link[1]} onClick={dicht}>{p.link[0]}</a>
+          <button ref={knop} type="button" className="knop glas" onClick={dicht}>Verder rijden <kbd>Esc</kbd></button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Melding() {
+  const [m, zetM] = useState(null);
+  useEffect(() => {
+    let tijd;
+    const uit = op("opdracht", (id) => { zetM({ id, n: GEDAAN.size }); clearTimeout(tijd); tijd = setTimeout(() => zetM(null), 4200); });
+    return () => { uit(); clearTimeout(tijd); };
+  }, []);
+  if (!m) return null;
+  const [titel, tekst] = OPDRACHTEN[m.id];
+  return (
+    <div className="melding" role="status">
+      <span className="melding-vink" aria-hidden="true">✓</span>
+      <span><b>{titel}</b><em>{tekst}</em></span>
+      <span className="mono">{m.n}/{Object.keys(OPDRACHTEN).length}</span>
+    </div>
+  );
+}
+
+function Pad() {
+  const knop = (k, label, tekst) => (
+    <button type="button" aria-label={label} className={"pad-" + k}
+      onPointerDown={(e) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); toets[k] = true; }}
+      onPointerUp={() => (toets[k] = false)} onPointerCancel={() => (toets[k] = false)} onContextMenu={(e) => e.preventDefault()}>{tekst}</button>
+  );
+  return (
+    <div className="pad" aria-label="Rijknoppen">
+      <div>{knop("arrowleft", "Links", "◀")}{knop("arrowright", "Rechts", "▶")}</div>
+      <div>{knop("arrowdown", "Achteruit", "▼")}{knop("arrowup", "Gas", "▲")}</div>
+    </div>
+  );
+}
+
+function Opdrachten() {
+  const [, tik] = useState(0);
+  useEffect(() => op("opdracht", () => tik((n) => n + 1)), []);
+  return (
+    <details className="opdrachten">
+      <summary className="mono">Opdrachten {GEDAAN.size}/{Object.keys(OPDRACHTEN).length}</summary>
+      <ul>{Object.entries(OPDRACHTEN).map(([id, [t, d]]) => <li key={id} className={GEDAAN.has(id) ? "klaar" : ""}><b>{t}</b><span>{d}</span></li>)}</ul>
+    </details>
+  );
+}
+
+const HOOFDSTUKKEN = [
+  [2026, "2026", "Een kaal grasveld.", "Twee keer per jaar maaien, verder gebeurt er niets. Nog niet."],
+  [2027.85, "November 2027", "Honderden handen.", "Op de grote aanplantdag gaan 2.500 bomen, struiken en kruiden tegelijk de grond in. Jong en oud, naast elkaar."],
+  [2029, "2029", "De eerste aardbeien.", "Bloemen, kruiden en bodembedekkers sluiten de grond. De bijen vinden het. De eerste schoolklas telt ze."],
+  [2031, "2031", "Het eerste oogstfeest.", "Bessen en vroege appels. In de werkhoek werkt een vaste ploeg, ook mensen die elders geen plek vonden."],
+  [2035, "2035", "Het dak sluit.", "De kronen raken elkaar. Onder de bomen wordt het koel, de bodem leeft en het onderhoud wordt minder."],
+  [2039.4, "2040", "Een bos van Stein.", "Tonnen oogst per jaar, een leer- en doecentrum in de buitenlucht, en een plek waar iedereen mag zijn."],
+];
+function Hoofdstuk() {
+  const ref = useRef();
+  const fn = useMemo(() => (j) => {
+    const el = ref.current; if (!el) return;
+    let k = 0; HOOFDSTUKKEN.forEach((h, i) => { if (j >= h[0] - 0.02) k = i; });
+    if (el.dataset.k !== String(k)) {
+      el.dataset.k = k;
+      const [, w, t, d] = HOOFDSTUKKEN[k];
+      el.classList.remove("in"); void el.offsetWidth;
+      el.querySelector(".h-w").textContent = w; el.querySelector(".h-t").textContent = t; el.querySelector(".h-d").textContent = d;
+      el.classList.add("in");
+    }
+  }, []);
+  useJaar(fn);
+  return <div className="hoofdstuk in" ref={ref} aria-live="polite"><span className="mono h-w">2026</span><b className="h-t">Een kaal grasveld.</b><span className="h-d" /></div>;
+}
+
 function Hud() {
   const jaar = useRef(), fase = useRef(), balk = useRef(), hud = useRef();
   const fn = useMemo(() => (j) => {
     if (!jaar.current) return;
-    hud.current.classList.toggle("weg", ![0, 1, 4].includes(S.station));
+    hud.current.classList.toggle("weg", S.station !== 4);
     jaar.current.textContent = Math.floor(j + 0.001);
     const m = [...MIJLPALEN].reverse().find((x) => j >= x.j - 0.05);
     fase.current.textContent = j < 2027.8 ? "Open veld" : m ? m.t : "";
@@ -90,7 +190,7 @@ function Tijdlijn() {
   }, []);
   useJaar(fn);
   return (
-    <ol className="tl" ref={ref} aria-label="Tijdlijn 2026 tot 2040">
+    <ol className="tl" ref={ref} aria-label="Routekaart 2026 tot 2040">
       {MIJLPALEN.map((m) => <li key={m.t} className={m.v ? "visie" : ""}><span className="mono">{m.w}</span><h3>{m.t}</h3><p>{m.d}</p></li>)}
     </ol>
   );
@@ -228,6 +328,8 @@ export default function App() {
         {gl ? <Suspense fallback={null}><World /></Suspense> : <div className="podium-plat" />}
       </div>
       <Hud />
+      <Kaart />
+      <Melding />
 
       <header className="top">
         <a className="merk" href="#top" aria-label="De Steinse Meent, naar boven"><span className="merk-stip" />De Steinse Meent</a>
@@ -238,16 +340,19 @@ export default function App() {
       </header>
 
       <main id="main">
-        <section className="held" id="top" data-station="0">
+        <section className="held" id="top" data-station="0" aria-label="De Meent als wereld: rij er zelf doorheen">
           <div className="held-tekst">
-            <p className="mono boven">Stichting De Steinse Meent · Stein, Zuid-Limburg</p>
-            <h1><span>Stein,</span> <span className="jaar">2040.</span></h1>
-            <p className="lead">Een voedselbos voor heel Stein, geplant door iedereen die meedoet. Scroll en zie het groeien.</p>
+            <p className="mono boven">Stichting De Steinse Meent · Stein</p>
+            <h1><span>Het groene hart</span> <span className="jaar">van Stein.</span></h1>
+            <p className="lead">Een voedselbos waar jong en oud samenkomen, waar iedereen mee kan werken en waar je leert door te doen. Rij zelf rond.</p>
             <div className="knoppen">
-              <a className="knop geel" href="#meedoen">Word meentlid</a>
-              <a className="knop glas" href="#muur">Claim een tegel</a>
+              <a className="knop geel" href="#muur">Plant mee</a>
+              <a className="knop glas" href="#straks">Kijk hoe het groeit</a>
             </div>
           </div>
+          <p className="mono rij-hint"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> of WASD rijden · <kbd>⏎</kbd> bij een gele ring · scroll voor het verhaal</p>
+          <Opdrachten />
+          <Pad />
         </section>
 
         <div className="band" aria-hidden="true"><div className="band-spoor mono">
@@ -262,6 +367,7 @@ export default function App() {
               <p className="sub">Scroll en kijk veertien jaar vooruit. In november 2027 gaat alles tegelijk de grond in; daarna komt er elk jaar een laag bij.</p>
               <Lagen />
             </div>
+            <Hoofdstuk />
           </div>
         </section>
 
@@ -292,8 +398,8 @@ export default function App() {
           <div className="plak">
             <div className="paneel kop-paneel tl-paneel">
               <span className="mono idx">03</span>
-              <h2>Zo groeit het.<br /><span className="grad">Jaar na jaar.</span></h2>
-              <p className="sub">Scroll door de jaren. Gestippeld is vooruitblik.</p>
+              <h2>De routekaart.<br /><span className="grad">Stap voor stap.</span></h2>
+              <p className="sub">Alle plannen op een rij, van het eerste gesprek tot een bos van Stein. Scroll door de jaren; gestippeld is vooruitblik.</p>
               <Tijdlijn />
             </div>
           </div>

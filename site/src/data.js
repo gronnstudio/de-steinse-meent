@@ -50,7 +50,14 @@ export const ROLLEN = ["een tegel claimen bij de lancering", "meentlid worden", 
 // pos en doel in meters; het perceel is 42 × 15 m rond de oorsprong.
 export const STATIONS = [
   { id: "top", van: { p: [30, 13, 36], d: [-1, 2.5, -1] }, naar: { p: [24, 9, 30], d: [-1, 2.5, -1] }, jaar: [2040, 2040], nacht: 0.15 },
-  { id: "straks", van: { p: [-30, 15, 22], d: [0, 0, 0] }, naar: { p: [-18, 5, 15], d: [0, 2.5, 0] }, jaar: [2026, 2040], nacht: 0.05 },
+  { id: "straks", van: { p: [-30, 15, 22], d: [0, 0, 0] }, naar: { p: [-18, 5, 15], d: [0, 2.5, 0] }, jaar: [2026, 2040], nacht: 0.05,
+    pad: [
+      { p: [-34, 18, 26], d: [0, 0, 0] }, // 2026: het lege veld van boven
+      { p: [-26, 6, 17], d: [-6, 0.5, 2] }, // aanplantdag: laag over de plantjes
+      { p: [-6, 3.2, 17], d: [2, 1, 0] }, // eerste oogst: langs de rand
+      { p: [22, 5, 18], d: [4, 2.5, -1] }, // het dak sluit: om de hoek
+      { p: [30, 12, -6], d: [0, 3, 0] }, // 2040: van de andere kant
+    ] },
   { id: "brief", van: { p: [-38, 3, 6], d: [-13.4, 4.6, -0.9] }, naar: { p: [-35, 2.4, 4], d: [-13.4, 5.4, -0.9] }, jaar: [2040, 2040], nacht: 0.2 },
   { id: "muur", van: { p: [0, 54, 14], d: [0, 0, 1] }, naar: { p: [0, 50, 6], d: [0, 0, 1] }, jaar: [2027.95, 2027.95], nacht: 0.35, tegels: 1 },
   { id: "tijdlijn", van: { p: [30, 6, -16], d: [0, 1.5, 0] }, naar: { p: [12, 4, -24], d: [0, 2.5, 0] }, jaar: [2026.5, 2040], nacht: 0.1 },
