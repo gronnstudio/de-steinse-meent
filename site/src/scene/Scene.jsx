@@ -132,62 +132,6 @@ function Plant({ naam, knoop, hoogte }) {
   }, [scene, knoop, hoogte]);
   return <primitive object={kloon} />;
 }
-// Een bij die op zijn eigen manier over de pagina zweeft: zelf gebouwd (er is geen
-// vrije fotorealistische bij), lijf met strepen, twee doorzichtige vleugels.
-function streepTextuur() {
-  // strepen lopen over de lengte van het lijf (v van de bol)
-  const c = document.createElement("canvas"); c.width = 8; c.height = 128;
-  const x = c.getContext("2d");
-  x.fillStyle = "#f2b51c"; x.fillRect(0, 0, 8, 128);
-  x.fillStyle = "#1d1408"; [[0, 22], [44, 16], [74, 16], [104, 14]].forEach(([a, b]) => x.fillRect(0, a, 8, b));
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-}
-function Bij() {
-  const ref = useRef(), links = useRef(), rechts = useRef();
-  const { viewport, size } = useThree();
-  const tex = useMemo(streepTextuur, []);
-  const vorige = useMemo(() => new THREE.Vector3(), []);
-  useFrame((state) => {
-    const t = S.still ? 4 : state.clock.elapsedTime + 4;
-    const v = viewport.getCurrentViewport(state.camera, [0, 0, -0.5]);
-    const smal = size.width < 760;
-    // rustige zwerftocht met kleine zigzagjes, zoals een bij
-    const fx = Math.sin(t * 0.11) * 0.75 + Math.sin(t * 0.29 + 1.3) * 0.2 + Math.sin(t * 2.3) * 0.02;
-    const fy = Math.sin(t * 0.15 + 2) * 0.6 + Math.sin(t * 0.41) * 0.22 + Math.sin(t * 3.1 + 1) * 0.025;
-    const g = ref.current;
-    vorige.copy(g.position);
-    g.position.set(fx * v.width / 2, fy * v.height / 2, -0.5 + Math.sin(t * 0.2) * 0.3);
-    const dx = g.position.x - vorige.x, dy = g.position.y - vorige.y;
-    if (Math.abs(dx) + Math.abs(dy) > 1e-5) {
-      g.rotation.y = damp(g.rotation.y, dx >= 0 ? 0 : Math.PI, 6, 0.016);
-      g.rotation.z = damp(g.rotation.z, Math.atan2(dy, Math.abs(dx)) * 0.6, 6, 0.016);
-    }
-    g.scale.setScalar(smal ? 0.7 : 1);
-    const slag = S.still ? 0.4 : Math.sin(state.clock.elapsedTime * 60) * 0.6;
-    links.current.rotation.x = 0.35 + slag; rechts.current.rotation.x = -0.35 - slag;
-  });
-  return (
-    <group ref={ref}>
-      {/* lijf (kop naar +x) */}
-      <mesh scale={[0.075, 0.115, 0.075]} rotation={[0, 0, Math.PI / 2]}>
-        <sphereGeometry args={[1, 24, 16]} />
-        <meshStandardMaterial map={tex} roughness={0.55} />
-      </mesh>
-      <mesh position={[0.11, 0.005, 0]}><sphereGeometry args={[0.045, 16, 12]} /><meshStandardMaterial color="#1d1408" roughness={0.5} /></mesh>
-      <mesh position={[-0.115, -0.005, 0]} rotation={[0, 0, Math.PI / 2]}><coneGeometry args={[0.012, 0.03, 8]} /><meshStandardMaterial color="#1d1408" /></mesh>
-      {/* vleugels: rechtop boven het lijf, iets naar achteren */}
-      {[links, rechts].map((r, i) => (
-        <group key={i} ref={r} position={[0.0, 0.07, i ? -0.025 : 0.025]}>
-          <mesh position={[-0.035, 0.045, 0]} rotation={[0, 0, 0.55]} scale={[0.075, 0.042, 1]}>
-            <circleGeometry args={[1, 20]} />
-            <meshPhysicalMaterial color="#f4f9ff" transparent opacity={0.6} roughness={0.15} side={THREE.DoubleSide} depthWrite={false} />
-          </mesh>
-        </group>
-      ))}
-    </group>
-  );
-}
-
 function Bloemenrand() {
   const groep = useRef(), planten = useRef([]);
   const { viewport, size } = useThree();
@@ -232,7 +176,6 @@ export default function Scene() {
         <Ding id="appel" naam="food_apple_01" maat={2.3} draai={0.18} />
         <Ding id="peer" naam="food_pears_asian_01" knoop="food_pears_asian_01_a" maat={1.3} draai={0.14} />
         <Ding id="mand" naam="wicker_basket_01" maat={1.9} draai={0.06} />
-        <Bij />
         <Bloemenrand />
       </Suspense>
     </Canvas>
