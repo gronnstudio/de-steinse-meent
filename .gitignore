@@ -4,3 +4,9 @@ Thumbs.db
 ~$*
 node_modules/
 sl.txt
+
+# Bruno's motor (folio-2025, MIT) met onze aanpassingen: bron wel, gebouwde/ingeladen bestanden niet
+/wereld/node_modules
+/wereld/dist
+/wereld/static/
+/wereld/.env

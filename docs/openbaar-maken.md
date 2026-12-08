@@ -8,8 +8,8 @@ Openbaar maken pas **na akkoord van de gemeente Stein en LEADER Limburg**.
 - [ ] Geen privégegevens (persoonlijke telefoonnummers of e-mailadressen van vrijwilligers)
 - [ ] Teksten over gemeente en LEADER afgestemd met beide partijen
 - [ ] Logo's van gemeente of LEADER alleen met toestemming en volgens hun huisstijlregels
-- [ ] Aanmeldformulier op de website gekoppeld (bijv. Tally, Formspree of een mailadres van de stichting)
-- [ ] Contactgegevens van de stichting op de website gezet
+- [x] Aanmeldformulier op de website gekoppeld (FormSubmit naar hello@gronn.studio, 30 nov 2026; eenmalig activeren via de mail van FormSubmit)
+- [x] Contactgegevens op de website gezet (voorlopig die van GRØNN Studio, tot de stichting een eigen adres heeft)
 
 ## Git-geschiedenis
 Let op: bij openbaar maken worden ook **alle eerdere commits** zichtbaar. Staat er ooit iets vertrouwelijks in een commit, ruim de geschiedenis dan op of start een schone repo.

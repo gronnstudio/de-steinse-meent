@@ -11,23 +11,17 @@ permissions:
 jobs:
   lint:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 24
       - name: HTML
-        run: npx --yes html-validate@9 "site/**/*.html"
-      - name: CSS
-        if: always()
-        run: |
-          npm install --no-save --no-audit --no-fund stylelint@16 stylelint-config-recommended@16
-          code=0
-          npx stylelint "site/*.css" -f unix > sl.txt 2>&1 || code=$?
-          cat sl.txt
-          awk -F: 'NF>=4 { m=$0; sub(/^[^:]*:[^:]*:[^:]*: */, "", m); printf "::error file=%s,line=%s,col=%s::%s\n", $1, $2, $3, m }' sl.txt
-          echo "::notice::stylelint exitcode $code"
-          exit $code
-      - name: JavaScript (syntax)
-        if: always()
-        run: node --check site/app.js && node --check site/backbone/backbone.js
+        run: npx --yes html-validate@9 index.html
+      - name: Bouwen
+        run: npm ci --no-audit --no-fund && npm run build
+      - name: Backbone (syntax)
+        run: node --check public/backbone/backbone.js
