@@ -16,6 +16,14 @@ function useRegie() {
       let nu = "top";
       document.querySelectorAll("[data-sectie]").forEach((el) => { if (el.getBoundingClientRect().top <= innerHeight / 3) nu = el.dataset.sectie; });
       S.sectie = nu;
+      document.body.dataset.sectie = nu;
+      // de gekozen tegel op de plattegrond (Meentmuur), in schermpixels
+      const t = document.querySelector(".plattegrond i.mijn");
+      const r = t && t.getBoundingClientRect();
+      S.tegel = r && r.bottom > 0 && r.top < innerHeight ? { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width } : null;
+      // voortgang door de routekaart, 0..1
+      const rk = document.getElementById("tijdlijn")?.getBoundingClientRect();
+      S.route = rk ? Math.min(1, Math.max(0, (innerHeight / 3 - rk.top) / Math.max(1, rk.height - innerHeight * 0.66))) : 0;
       const voet = document.querySelector(".voet");
       S.voet = !!voet && voet.getBoundingClientRect().top < innerHeight * 0.9;
       raf = requestAnimationFrame(tik);

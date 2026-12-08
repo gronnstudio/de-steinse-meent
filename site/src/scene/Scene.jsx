@@ -25,8 +25,19 @@ const STANDEN = {
 // Bij de voet: de appel naast de naam, de rest weg.
 const VOET = { appel: { x: 0.86, y: 0.42, z: -0.8, s: 0.4, r: [0.3, 12.4, 0.1], m: { x: 0.62, y: 0.55, s: 0.24 } }, weg: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } };
 
+// Hoe groen de appel is (0 = rijp rood, 1 = jong groen). Langs de routekaart rijpt hij.
+const GROEN = { value: 0 };
+function maakRijpbaar(mat) {
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uGroen = GROEN;
+    sh.fragmentShader = "uniform float uGroen;\n" + sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+      float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum) * vec3(0.8, 1.9, 0.4), uGroen);`);
+  };
+}
+
 // Laadt een Poly Haven-model en zet het op zijn midden, met hoogte `maat`.
-function Model({ naam, maat, knoop }) {
+function Model({ naam, maat, knoop, rijp }) {
   const { scene } = useGLTF(MODEL(naam));
   const kloon = useMemo(() => {
     // knoop: één ding uit een model met meer dingen (één peer uit de stapel)
@@ -35,9 +46,9 @@ function Model({ naam, maat, knoop }) {
     const box = new THREE.Box3().setFromObject(k), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
     k.position.sub(c);
     const g = new THREE.Group(); g.add(k); g.scale.setScalar(maat / Math.max(s.x, s.y, s.z));
-    k.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.envMapIntensity = 1.1; } });
+    k.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.envMapIntensity = 1.1; if (rijp) maakRijpbaar(o.material); } });
     return g;
-  }, [scene, maat, knoop]);
+  }, [scene, maat, knoop, rijp]);
   return <primitive object={kloon} />;
 }
 
@@ -58,13 +69,24 @@ function Ding({ id, naam, maat, knoop, draai = 0.12, children }) {
     if (smal && doel.m) doel = { ...doel, ...doel.m };
     const v = viewport.getCurrentViewport(state.camera, [0, 0, doel.z]);
     // telefoon: kleiner en naar de rand, zodat de tekst leesbaar blijft
-    const tx = doel.x * v.width / 2 * (smal && !doel.m ? 1.15 : 1), ty = doel.y * v.height / 2;
+    let tx = doel.x * v.width / 2 * (smal && !doel.m ? 1.15 : 1), ty = doel.y * v.height / 2, tz = doel.z;
+    let sc = doel.s * (smal && !doel.m ? 0.6 : 1) * (doel.o === 0 ? 0.6 : 1);
+    if (id === "appel") {
+      const v0 = viewport.getCurrentViewport(state.camera, [0, 0, 0]);
+      // Meentmuur: de appel landt op jouw tegel
+      if (S.sectie === "muur" && S.tegel && !S.voet) {
+        tx = (S.tegel.x / size.width - 0.5) * v0.width; ty = -(S.tegel.y / size.height - 0.5) * v0.height; tz = 0;
+        sc = (S.tegel.w * 2.6 / size.height) * v0.height / maat;
+      }
+      // Routekaart: klein en groen bovenaan, groot en rood onderaan
+      if (S.sectie === "tijdlijn" && !S.voet) sc = (smal ? 0.18 : 0.28) + S.route * (smal ? 0.16 : 0.42);
+      GROEN.value = damp(GROEN.value, S.sectie === "tijdlijn" && !S.voet ? 1 - S.route : 0, S.still ? 1000 : 3, dt);
+    }
     const k = S.still ? 1000 : 1.6;
     const g = ref.current;
     g.position.x = damp(g.position.x, tx, k, dt);
     g.position.y = damp(g.position.y, ty, k, dt);
-    g.position.z = damp(g.position.z, doel.z, k, dt);
-    const sc = doel.s * (smal && !doel.m ? 0.6 : 1) * (doel.o === 0 ? 0.6 : 1);
+    g.position.z = damp(g.position.z, tz, k, dt);
     g.scale.setScalar(damp(g.scale.x, sc, k, dt));
     if (doel.r) {
       g.rotation.x = damp(g.rotation.x, doel.r[0] + S.pointer[1] * 0.25, k, dt);
@@ -82,7 +104,7 @@ function Ding({ id, naam, maat, knoop, draai = 0.12, children }) {
   return (
     <group ref={ref}>
       <Float speed={S.still ? 0 : 1.4} rotationIntensity={0.25} floatIntensity={0.6}>
-        <group ref={binnen}>{naam ? <Model naam={naam} maat={maat} knoop={knoop} /> : children}</group>
+        <group ref={binnen}>{naam ? <Model naam={naam} maat={maat} knoop={knoop} rijp={id === "appel"} /> : children}</group>
       </Float>
     </group>
   );

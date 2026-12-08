@@ -50,7 +50,7 @@ html:not(.gb-donker) body .gb-dock[data-open] .gb-pil label:has(:checked){color:
 /* react-three-fiber zet pointer-events:auto op zijn eigen laag; die mag geen klikken vangen */
 .podium,.podium *{pointer-events:none!important}
 main,.voet{position:relative;z-index:2}
-@media(max-width:760px){.podium{z-index:1}}
+@media(max-width:760px){.podium{z-index:1}body[data-sectie="muur"] .podium{z-index:5}}
 
 /* ───── knoppen ───── */
 .knop{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 28px;border-radius:999px;font:600 .98rem var(--body);text-decoration:none;border:0;cursor:pointer;transition:transform .3s cubic-bezier(.2,.8,.2,1),background .3s}
