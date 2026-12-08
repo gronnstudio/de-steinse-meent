@@ -204,7 +204,6 @@ export default function App() {
   return (
     <>
       <div className="gloed" aria-hidden="true"><i /><i /><i /></div>
-      <div className="lucht" aria-hidden="true" />
       <div className="podium" aria-hidden="true">{gl && <Suspense fallback={null}><Scene /></Suspense>}</div>
 
       <main id="main">
