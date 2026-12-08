@@ -169,8 +169,14 @@ console.log('lantaarns', herplaats('lanterns/lanterns.glb', lantaarns))
 const moes = bijPlek('moes'), hek = []
 for(let k = 0; k < 12; k++) { const a = k / 12 * 6.28; hek.push({ x: moes.x + Math.cos(a) * (moes.r + 1.2), z: moes.z + Math.sin(a) * (moes.r + 1.2), ry: -a }) }
 console.log('hek', herplaats('fences/fences.glb', hek))
-console.log('stenen', herplaats('bricks/bricks.glb', []))
-console.log('palen', herplaats('poleLights/poleLights.glb', []))
+// een stapel stenen bij de compost (om omver te rijden)
+const comp = bijPlek('compost'), stenen = []
+for(let l = 0; l < 3; l++) for(let k = 0; k < 4 - l; k++) stenen.push({ x: comp.x + comp.r + 2 + k * 0.8 + l * 0.4, z: comp.z, y: 0.375 + l * 0.75, ry: 0 })
+console.log('stenen', herplaats('bricks/bricks.glb', stenen))
+// straatlantaarns langs het pad naar het noorden
+const noord = paden[1], palen = []
+for(let k = 8; k < noord.length - 4; k += 16) { const a = noord[k], c = noord[k + 1], r = Math.atan2(c.x - a.x, c.z - a.z); palen.push({ x: a.x + Math.cos(r) * (PLAN.padBreedte * 0.5 + 1), z: a.z - Math.sin(r) * (PLAN.padBreedte * 0.5 + 1) }) }
+console.log('palen', herplaats('poleLights/poleLights.glb', palen))
 // kratten (fruit) bij de oogstplekken
 const kratten = []
 for(const id of ['moes', 'kas', 'boomgaard']) { const P = bijPlek(id); for(let k = 0; k < 3; k++) kratten.push({ x: P.x + P.r + 1.5 + k * 1.1, z: P.z - P.r - 1, y: 0.53, ry: rnd() }) }

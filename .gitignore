@@ -5,8 +5,8 @@ Thumbs.db
 node_modules/
 sl.txt
 
-# lokale kopie van Bruno's motor (gepauzeerd); alleen onze generator wordt bewaard
-/wereld/*
-!/wereld/scripts/
-/wereld/scripts/*
-!/wereld/scripts/meent/
+# Bruno's motor (folio-2025, MIT) met onze aanpassingen: bron wel, gebouwde/ingeladen bestanden niet
+/wereld/node_modules
+/wereld/dist
+/wereld/static/
+/wereld/.env
