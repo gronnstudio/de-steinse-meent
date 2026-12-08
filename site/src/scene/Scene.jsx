@@ -1,5 +1,5 @@
 // Eén echte appel die met je meescrolt, met lagen van het voedselbos eromheen
-// (peer, varen) en een oogstmand, en onderaan een bloemenrand: zoals
+// (peer) en een oogstmand, en onderaan een bloemenrand: zoals
 // bee.vercel.app, maar voor de Meent. Modellen en licht: Poly Haven (CC0).
 import { Suspense, useLayoutEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
