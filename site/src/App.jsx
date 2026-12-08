@@ -16,6 +16,8 @@ function useRegie() {
       let nu = "top";
       document.querySelectorAll("[data-sectie]").forEach((el) => { if (el.getBoundingClientRect().top <= innerHeight / 3) nu = el.dataset.sectie; });
       S.sectie = nu;
+      const voet = document.querySelector(".voet");
+      S.voet = !!voet && voet.getBoundingClientRect().top < innerHeight * 0.9;
       raf = requestAnimationFrame(tik);
     };
     tik();
@@ -34,11 +36,16 @@ function useOprijzen() {
   }, []);
 }
 
-function Kop({ nr, label, children }) {
+// Een grote kop die regel voor regel van onder een rand omhoog schuift.
+function Regels({ regels }) {
+  return regels.map((r, i) => <span key={i} className="regel" style={{ "--i": i }}><span>{r}</span></span>);
+}
+
+function Kop({ nr, label, regels }) {
   return (
     <header className="kop rijs">
       <p className="mono kop-label"><span>{nr}</span>{label}</p>
-      <h2>{children}</h2>
+      <h2><Regels regels={regels} /></h2>
     </header>
   );
 }
@@ -203,7 +210,7 @@ export default function App() {
       <main id="main">
         <section className="held" id="top" data-sectie="top">
           <p className="mono boven rijs">Stichting De Steinse Meent · Stein, Zuid-Limburg</p>
-          <h1 className="rijs"><span>Het groene</span><span>hart van</span><span className="grad">Stein.</span></h1>
+          <h1 className="rijs"><Regels regels={["Het groene", "hart van", <span className="grad">Stein.</span>]} /></h1>
           <div className="held-onder rijs">
             <p className="lead">Een voedselbos waar jong en oud samenkomen, waar iedereen mee kan werken en waar je leert door te doen, samen met de natuur.</p>
             <div className="knoppen">
@@ -219,7 +226,7 @@ export default function App() {
         </div></div>
 
         <section className="sec" id="verhaal" data-sectie="verhaal">
-          <Kop nr="01" label="Waarom">Het natuurlijke<br />epicentrum <span className="grad">van Stein.</span></Kop>
+          <Kop nr="01" label="Waarom" regels={["Het natuurlijke", "epicentrum", <span className="grad">van Stein.</span>]} />
           <p className="intro rijs">Een kaal grasveld wordt een bos dat eten geeft, mensen samenbrengt en werk biedt. Van iedereen, voor iedereen.</p>
           <ol className="pijlers">
             {PIJLERS.map(([t, d], i) => <li key={t} className="rijs"><span className="mono">{String(i + 1).padStart(2, "0")}</span><h3>{t}</h3><p>{d}</p></li>)}
@@ -244,13 +251,13 @@ export default function App() {
         </section>
 
         <section className="sec" id="muur" data-sectie="muur">
-          <Kop nr="02" label="De Meentmuur · crowdfunding">Claim jouw stukje<br /><span className="grad">van de toekomst.</span></Kop>
+          <Kop nr="02" label="De Meentmuur · crowdfunding" regels={["Claim jouw stukje", <span className="grad">van de toekomst.</span>]} />
           <p className="intro rijs">Het bos is verdeeld in 280 tegels van <b>€ 100</b>. Samen is dat € 28.000, precies wat de eerste fase kost. Kies je bijdrage en zie welke plek jij laat groeien.</p>
           <Muur />
         </section>
 
         <section className="sec" id="tijdlijn" data-sectie="tijdlijn">
-          <Kop nr="03" label="Routekaart">Van gesprek<br /><span className="grad">naar bos.</span></Kop>
+          <Kop nr="03" label="Routekaart" regels={["Van gesprek", <span className="grad">naar bos.</span>]} />
           <p className="intro rijs">Alle plannen op een rij, van het eerste gesprek tot een bos van Stein. Gestippeld is vooruitblik.</p>
           <ol className="route">
             {MIJLPALEN.map((m, i) => (
@@ -262,7 +269,7 @@ export default function App() {
         </section>
 
         <section className="sec" id="geld" data-sectie="geld">
-          <Kop nr="04" label="Open boek">Elke euro<br /><span className="grad">zichtbaar.</span></Kop>
+          <Kop nr="04" label="Open boek" regels={["Elke euro", <span className="grad">zichtbaar.</span>]} />
           <p className="intro rijs">Startinvestering fase 1, exclusief grond. Een stichting zonder winstoogmerk, met een openbaar jaarverslag.</p>
           <div className="tellers rijs">
             <Teller tot={150} label="soorten planten en bomen" />
@@ -280,7 +287,7 @@ export default function App() {
         </section>
 
         <section className="sec" id="meedoen" data-sectie="meedoen">
-          <Kop nr="05" label="Doe mee">Wees erbij vanaf<br /><span className="grad">de eerste boom.</span></Kop>
+          <Kop nr="05" label="Doe mee" regels={["Wees erbij vanaf", <span className="grad">de eerste boom.</span>]} />
           <div className="meedoen">
             <div>
               <p className="intro rijs">Laat je gegevens achter. Je krijgt als eerste de link als de crowdfunding opent, en een uitnodiging voor de aanplantdag.</p>
@@ -296,7 +303,7 @@ export default function App() {
       </main>
 
       <footer className="voet">
-        <p className="voet-merk">De Steinse Meent</p>
+        <p className="voet-merk rijs"><Regels regels={["De Steinse Meent"]} /></p>
         <p className="mono">Stichting De Steinse Meent (i.o.) · Stein, Zuid-Limburg</p>
         <p className="mono">Initiatief van Nick Peters, GRØNN Studio · <a href="mailto:hello@gronn.studio">hello@gronn.studio</a></p>
         <p className="mono fijn">3D-modellen en licht: <a href="https://polyhaven.com" rel="noopener">Poly Haven</a> (CC0)</p>
