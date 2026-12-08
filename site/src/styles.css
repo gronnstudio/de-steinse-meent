@@ -47,6 +47,8 @@ html:not(.gb-donker) body .gb-dock[data-open] .gb-pil label:has(:checked){color:
 .gloed i:nth-child(3){width:30vw;height:30vw;right:10vw;bottom:-14vw;background:#5d3a00;opacity:.3}
 .podium{position:fixed;inset:0;z-index:5;pointer-events:none}
 .podium canvas{display:block}
+/* react-three-fiber zet pointer-events:auto op zijn eigen laag; die mag geen klikken vangen */
+.podium,.podium *{pointer-events:none!important}
 main,.voet{position:relative;z-index:2}
 @media(max-width:760px){.podium{z-index:1}}
 
