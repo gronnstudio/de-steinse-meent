@@ -12,7 +12,7 @@ const MODEL = (n) => `/modellen/${n}/${n}.gltf`;
 // Per sectie: waar elk ding staat. x en y in schermbreedtes (−1..1), z diepte,
 // s schaal, r draaiing. o = zichtbaar (0..1).
 const STANDEN = {
-  top: { appel: { x: 0.5, y: 0.02, z: 0, s: 0.74, r: [0.2, 0.6, -0.15], m: { x: 0.42, y: 0.3, s: 0.72 } }, varen: { x: 1.02, y: -0.98, z: -0.3, s: 0.9, o: 1 }, handschoen: { x: 1.3, y: -1.1, z: 0, s: 0.6, o: 0 }, bel1: { x: -0.05, y: 0.5, z: -1.2, s: 0.8, o: 1 }, bel2: { x: 0.95, y: 0.42, z: 0.2, s: 0.55, o: 1 } },
+  top: { appel: { x: 0.5, y: 0.02, z: 0, s: 0.74, r: [0.2, 0.6, -0.15], m: { x: 0.5, y: 0.5, s: 0.4 } }, varen: { x: 1.02, y: -0.98, z: -0.3, s: 0.9, o: 1 }, handschoen: { x: 1.3, y: -1.1, z: 0, s: 0.6, o: 0 }, bel1: { x: -0.05, y: 0.5, z: -1.2, s: 0.8, o: 1 }, bel2: { x: 0.95, y: 0.42, z: 0.2, s: 0.55, o: 1 } },
   verhaal: { appel: { x: 0.6, y: 0.22, z: -1, s: 0.62, r: [0.6, 2.4, 0.2] }, varen: { x: 1.3, y: -1.1, z: -0.5, s: 1, o: 0 }, handschoen: { x: 0.6, y: -0.45, z: 0, s: 0.9, o: 1 }, bel1: { x: 1.3, y: 1, z: 0, s: 0.6, o: 0 }, bel2: { x: 1.3, y: -1, z: 0, s: 0.6, o: 0 } },
   brief: { appel: { x: -0.45, y: 0.05, z: -0.6, s: 0.8, r: [0.1, 4.2, -0.3] }, varen: { x: -0.8, y: -0.85, z: -0.4, s: 1.1, o: 1 }, handschoen: { x: -1.3, y: -1, z: 0, s: 0.6, o: 0 }, bel1: { x: -1.3, y: 1, z: 0, s: 0.6, o: 0 }, bel2: { x: -1.3, y: -1, z: 0, s: 0.6, o: 0 } },
   muur: { appel: { x: 0.72, y: 0.62, z: -1.6, s: 0.5, r: [0.5, 6, 0.4] }, varen: { x: 1.3, y: -1.1, z: 0, s: 1, o: 0 }, handschoen: { x: 1.3, y: -1, z: 0, s: 0.6, o: 0 }, bel1: { x: -1.3, y: 1, z: 0, s: 0.6, o: 0 }, bel2: { x: 1.3, y: -1, z: 0, s: 0.6, o: 0 } },
