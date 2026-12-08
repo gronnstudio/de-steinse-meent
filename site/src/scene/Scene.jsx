@@ -113,7 +113,7 @@ function Ding({ id, naam, maat, knoop, draai = 0.12, children }) {
 }
 
 // Onderaan bij de voet: een rand van maagdenpalm (bodembedekker) en speenkruid
-// (geel, zoals Stein) die opzij buigt voor de muis.
+// (geel, zoals Stein) die zacht wiegt.
 const BLOEMEN = [
   ["periwinkle_plant", "periwinkle_plant_03_LOD0"], ["celandine_01", "celandine_01_a_LOD0"], ["periwinkle_plant", "periwinkle_plant_01_LOD0"],
   ["celandine_01", "celandine_01_c_LOD0"], ["periwinkle_plant", "periwinkle_plant_05_LOD0"], ["celandine_01", "celandine_01_e_LOD0"],
@@ -198,17 +198,14 @@ function Bloemenrand() {
     const k = S.still ? 1000 : 2.2;
     const g = groep.current;
     g.position.y = damp(g.position.y, S.voet ? -v.height / 2 : -v.height / 2 - 2.2, k, dt);
-    const px = S.pointer[0] * v.width, py = -S.pointer[1] * v.height;
     const n = BLOEMEN.length, hoog = size.width < 760 ? 0.9 : 0.85;
     planten.current.forEach((p, i) => {
       if (!p) return;
       const x = (i / (n - 1) - 0.5) * v.width * 1.02;
       p.position.x = x;
       p.scale.setScalar(hoog * (0.85 + 0.3 * ((i * 7) % 5) / 4));
-      // buig weg van de muis als die in de buurt is
-      const dx = x - px, dy = (g.position.y + 0.4) - py;
-      const nabij = Math.max(0, 1 - Math.hypot(dx, dy * 1.4) / 1.3);
-      const doel = (S.still ? 0 : Math.sin(t.current * 1.3 + i) * 0.05) + Math.sign(dx || 1) * -nabij * 0.75;
+      // alleen een zacht wiegen in de wind, de muis doet niets
+      const doel = S.still ? 0 : Math.sin(t.current * 1.3 + i) * 0.05;
       p.rotation.z = damp(p.rotation.z, doel, 6, dt);
     });
   });
