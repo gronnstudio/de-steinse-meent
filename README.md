@@ -39,7 +39,7 @@ Een *meent* was vroeger grond die een dorp samen gebruikte en beheerde. De Stein
 We zoeken meentleden (vrijwilligers), bestuursleden, scholen, grondeigenaren en partners. Zie [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Website bekijken
-Open `site/index.html` in je browser. De site staat op Vercel en wordt bij elke push naar `main` opnieuw gebouwd. Elke push wordt ook gecontroleerd door de lint-workflow (HTML, CSS, JavaScript).
+De site is React met three.js (react-three-fiber), gebouwd met Vite. In `site/`: `npm ci` en dan `npm run dev` om lokaal te kijken, of `npm run build`. De 3D-wereld staat in `site/src/scene/`, het plan (tegels, zones, camerastanden) in `site/src/data.js`. De site staat op Vercel en wordt bij elke push naar `main` opnieuw gebouwd. Elke push wordt ook gecontroleerd door de lint-workflow (HTML en de build).
 
 ## Licentie
 - Teksten, documenten en ontwerpen: [CC BY-SA 4.0](LICENSE-DOCS.md)
