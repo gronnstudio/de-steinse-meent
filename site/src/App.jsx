@@ -285,9 +285,8 @@ export default function App() {
             <div>
               <p className="intro rijs">Laat je gegevens achter. Je krijgt als eerste de link als de crowdfunding opent, en een uitnodiging voor de aanplantdag.</p>
               <dl className="contact rijs">
-                <div><dt className="mono">E-mail</dt><dd><a href="mailto:hello@gronn.studio">hello@gronn.studio</a></dd></div>
                 <div><dt className="mono">Telefoon</dt><dd><a href="tel:+31618118014">06 181 180 14</a></dd></div>
-                <div><dt className="mono">Initiatief</dt><dd>Nick Peters, GRØNN Studio</dd></div>
+                <div><dt className="mono">Initiatief</dt><dd>Nick Peters</dd></div>
                 <div><dt className="mono">Plek</dt><dd>Stein, Zuid-Limburg</dd></div>
               </dl>
             </div>
@@ -299,6 +298,7 @@ export default function App() {
       <footer className="voet">
         <p className="voet-merk">De Steinse Meent</p>
         <p className="mono">Stichting De Steinse Meent (i.o.) · Stein, Zuid-Limburg</p>
+        <p className="mono">Initiatief van Nick Peters, GRØNN Studio · <a href="mailto:hello@gronn.studio">hello@gronn.studio</a></p>
         <p className="mono fijn">3D-modellen en licht: <a href="https://polyhaven.com" rel="noopener">Poly Haven</a> (CC0)</p>
       </footer>
     </>

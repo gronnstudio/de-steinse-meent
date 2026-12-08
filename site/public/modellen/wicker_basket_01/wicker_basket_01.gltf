@@ -15,13 +15,13 @@
   "nodes": [
     {
       "mesh": 0,
-      "name": "garden_gloves_01"
+      "name": "wicker_basket_01"
     }
   ],
   "materials": [
     {
       "doubleSided": true,
-      "name": "garden_gloves_01",
+      "name": "wicker_basket_01",
       "normalTexture": {
         "index": 0
       },
@@ -29,7 +29,6 @@
         "baseColorTexture": {
           "index": 1
         },
-        "metallicFactor": 0,
         "metallicRoughnessTexture": {
           "index": 2
         }
@@ -38,7 +37,7 @@
   ],
   "meshes": [
     {
-      "name": "mesh.002",
+      "name": "Vert.001",
       "primitives": [
         {
           "attributes": {
@@ -69,79 +68,79 @@
   "images": [
     {
       "mimeType": "image/jpeg",
-      "name": "garden_gloves_01_nor_gl",
-      "uri": "textures/garden_gloves_01_nor_gl_1k.jpg"
+      "name": "wicker_basket_01_nor_gl",
+      "uri": "textures/wicker_basket_01_nor_gl_1k.jpg"
     },
     {
       "mimeType": "image/jpeg",
-      "name": "garden_gloves_01_diff",
-      "uri": "textures/garden_gloves_01_diff_1k.jpg"
+      "name": "wicker_basket_01_diff",
+      "uri": "textures/wicker_basket_01_diff_1k.jpg"
     },
     {
       "mimeType": "image/jpeg",
-      "name": "garden_gloves_01_rough",
-      "uri": "textures/garden_gloves_01_arm_1k.jpg"
+      "name": "wicker_basket_01_rough",
+      "uri": "textures/wicker_basket_01_arm_1k.jpg"
     }
   ],
   "accessors": [
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 3975,
+      "count": 15352,
       "max": [
-        0.11774531751871109,
-        0.07592906057834625,
-        0.17154379189014435
+        0.19134199619293213,
+        0.11650627851486206,
+        0.14707215130329132
       ],
       "min": [
-        -0.10881177335977554,
-        -0.00009720027446746826,
-        -0.12749861180782318
+        -0.19188226759433746,
+        -0.0009166551753878593,
+        -0.14794304966926575
       ],
       "type": "VEC3"
     },
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 3975,
+      "count": 15352,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 3975,
+      "count": 15352,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 20466,
+      "count": 66828,
       "type": "SCALAR"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 47700,
+      "byteLength": 184224,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 47700,
-      "byteOffset": 47700,
+      "byteLength": 184224,
+      "byteOffset": 184224,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 31800,
-      "byteOffset": 95400,
+      "byteLength": 122816,
+      "byteOffset": 368448,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 40932,
-      "byteOffset": 127200,
+      "byteLength": 133656,
+      "byteOffset": 491264,
       "target": 34963
     }
   ],
@@ -153,8 +152,8 @@
   ],
   "buffers": [
     {
-      "byteLength": 168132,
-      "uri": "garden_gloves_01.bin"
+      "byteLength": 624920,
+      "uri": "wicker_basket_01.bin"
     }
   ]
 }

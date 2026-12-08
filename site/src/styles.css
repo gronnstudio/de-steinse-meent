@@ -31,6 +31,13 @@ a{color:inherit}
 :is(.gb-cirkellink,a:has(> .gb-cirkellink)):is(:hover,:focus-visible) .gb-cirkel{color:#fff}
 .gb-flap svg{color:var(--geel)}
 .gb-flap-links{display:none!important}
+/* het menu in de kleuren van de site: diep paars, geel voor waar je bent */
+html body .gb-dock{--z:#f6f2fa;--z60:rgb(246 242 250 / .66);--z20:rgb(246 242 250 / .2);background:rgb(40 16 66 / .8);box-shadow:inset 0 1px .5px 0 rgb(255 255 255 / .18),0 10px 40px -12px rgb(20 0 40 / .6)}
+html body .gb-dock[data-open],html:not(.gb-donker) body .gb-dock[data-open]{--z:#f6f2fa;--z60:rgb(246 242 250 / .66);--z20:rgb(246 242 250 / .2);background:rgb(30 12 50 / .96);box-shadow:inset 0 1px .5px 0 rgb(255 255 255 / .14),0 10px 40px -12px rgb(20 0 40 / .6)}
+html body .gb-vak[aria-current="page"]{background:var(--geel);color:#111}
+html body .gb-komeet rect{stroke:var(--geel)}
+html:not(.gb-donker) body .gb-dock[data-open] .gb-pil label:has(:checked){color:#fff}
+.gb-logo-tekst{font:800 1.05rem/1 var(--display);letter-spacing:-.03em}
 
 /* ───── lagen: gloed achter, 3D erboven ───── */
 .gloed{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}

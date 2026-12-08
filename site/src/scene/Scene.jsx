@@ -1,4 +1,5 @@
-// Eén echte appel die met je meescrolt, met planten eromheen: zoals
+// Eén echte appel die met je meescrolt, met een peer, een varen en een oogstmand
+// eromheen: zoals
 // bee.vercel.app, maar voor de Meent. Modellen en licht: Poly Haven (CC0).
 import { Suspense, useLayoutEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
@@ -12,32 +13,33 @@ const MODEL = (n) => `/modellen/${n}/${n}.gltf`;
 // Per sectie: waar elk ding staat. x en y in schermbreedtes (−1..1), z diepte,
 // s schaal, r draaiing. o = zichtbaar (0..1).
 const STANDEN = {
-  top: { appel: { x: 0.5, y: 0.02, z: 0, s: 0.74, r: [0.2, 0.6, -0.15], m: { x: 0.5, y: 0.5, s: 0.4 } }, varen: { x: 1.02, y: -0.98, z: -0.3, s: 0.9, o: 1 }, handschoen: { x: 1.3, y: -1.1, z: 0, s: 0.6, o: 0 }, bel1: { x: -0.05, y: 0.5, z: -1.2, s: 0.8, o: 1 }, bel2: { x: 0.95, y: 0.42, z: 0.2, s: 0.55, o: 1 } },
-  verhaal: { appel: { x: 0.6, y: 0.22, z: -1, s: 0.62, r: [0.6, 2.4, 0.2] }, varen: { x: 1.3, y: -1.1, z: -0.5, s: 1, o: 0 }, handschoen: { x: 0.6, y: -0.45, z: 0, s: 0.9, o: 1 }, bel1: { x: 1.3, y: 1, z: 0, s: 0.6, o: 0 }, bel2: { x: 1.3, y: -1, z: 0, s: 0.6, o: 0 } },
-  brief: { appel: { x: -0.45, y: 0.05, z: -0.6, s: 0.8, r: [0.1, 4.2, -0.3] }, varen: { x: -0.8, y: -0.85, z: -0.4, s: 1.1, o: 1 }, handschoen: { x: -1.3, y: -1, z: 0, s: 0.6, o: 0 }, bel1: { x: -1.3, y: 1, z: 0, s: 0.6, o: 0 }, bel2: { x: -1.3, y: -1, z: 0, s: 0.6, o: 0 } },
-  muur: { appel: { x: 0.72, y: 0.62, z: -1.6, s: 0.5, r: [0.5, 6, 0.4] }, varen: { x: 1.3, y: -1.1, z: 0, s: 1, o: 0 }, handschoen: { x: 1.3, y: -1, z: 0, s: 0.6, o: 0 }, bel1: { x: -1.3, y: 1, z: 0, s: 0.6, o: 0 }, bel2: { x: 1.3, y: -1, z: 0, s: 0.6, o: 0 } },
-  tijdlijn: { appel: { x: 0.68, y: 0.15, z: -0.6, s: 0.66, r: [-0.2, 7.6, 0.1] }, varen: { x: 0.9, y: -0.88, z: -0.6, s: 0.9, o: 1 }, handschoen: { x: 1.3, y: -1, z: 0, s: 0.6, o: 0 }, bel1: { x: 1.3, y: 1, z: 0, s: 0.6, o: 0 }, bel2: { x: 1.3, y: -1, z: 0, s: 0.6, o: 0 } },
-  geld: { appel: { x: 0.72, y: 0.58, z: -1.4, s: 0.5, r: [0.4, 9, -0.2] }, varen: { x: 1.3, y: -1.1, z: 0, s: 1, o: 0 }, handschoen: { x: 1.3, y: -1, z: 0, s: 0.6, o: 0 }, bel1: { x: -1.3, y: 1, z: 0, s: 0.6, o: 0 }, bel2: { x: 1.3, y: -1, z: 0, s: 0.6, o: 0 } },
-  meedoen: { appel: { x: 0.7, y: 0.6, z: -1, s: 0.42, r: [0.15, 10.6, 0] }, varen: { x: -0.95, y: -0.9, z: -0.5, s: 1, o: 1 }, handschoen: { x: 1.3, y: -1, z: 0, s: 0.6, o: 0 }, bel1: { x: 0.35, y: 0.7, z: -1.6, s: 0.6, o: 1 }, bel2: { x: 1.3, y: -1, z: 0, s: 0.6, o: 0 } },
+  top: { appel: { x: 0.5, y: 0.02, z: 0, s: 0.74, r: [0.2, 0.6, -0.15], m: { x: 0.5, y: 0.5, s: 0.4 } }, varen: { x: 1.02, y: -0.98, z: -0.3, s: 0.9, o: 1 }, peer: { x: 0.02, y: 0.52, z: -1.2, s: 0.8, r: [0.3, 0.4, 0.5], o: 1, m: { x: -0.2, y: 0.62, s: 0.5 } }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
+  verhaal: { appel: { x: 0.6, y: 0.25, z: -1, s: 0.62, r: [0.6, 2.4, 0.2] }, varen: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, peer: { x: -1.3, y: 1, z: 0, s: 0.5, o: 0 }, mand: { x: 0.72, y: -0.5, z: 0, s: 0.68, r: [0.35, 0.6, 0], o: 1 } },
+  brief: { appel: { x: -0.45, y: 0.05, z: -0.6, s: 0.8, r: [0.1, 4.2, -0.3] }, varen: { x: -0.8, y: -0.85, z: -0.4, s: 1.1, o: 1 }, peer: { x: -0.78, y: 0.6, z: -1.3, s: 0.8, r: [-0.2, 2, 0.4], o: 1 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
+  muur: { appel: { x: 0.86, y: 0.7, z: -1.6, s: 0.38, r: [0.5, 6, 0.4] }, varen: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, peer: { x: -1.3, y: 1, z: 0, s: 0.5, o: 0 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
+  tijdlijn: { appel: { x: 0.7, y: 0.35, z: -0.8, s: 0.55, r: [-0.2, 7.6, 0.1] }, varen: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, peer: { x: 0.74, y: -0.45, z: 0, s: 0.9, r: [0.2, 2.2, -0.5], o: 1 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
+  geld: { appel: { x: 0.86, y: 0.7, z: -1.6, s: 0.38, r: [0.4, 9, -0.2] }, varen: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, peer: { x: -1.3, y: 1, z: 0, s: 0.5, o: 0 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
+  meedoen: { appel: { x: 0.7, y: 0.6, z: -1, s: 0.42, r: [0.15, 10.6, 0] }, varen: { x: -0.95, y: -0.9, z: -0.5, s: 1, o: 1 }, peer: { x: 0.42, y: 0.72, z: -1.6, s: 0.6, r: [0.2, 1.2, -0.4], o: 1 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
 };
 
 // Laadt een Poly Haven-model en zet het op zijn midden, met hoogte `maat`.
-function Model({ naam, maat }) {
+function Model({ naam, maat, knoop }) {
   const { scene } = useGLTF(MODEL(naam));
   const kloon = useMemo(() => {
-    const k = scene.clone(true);
+    // knoop: één ding uit een model met meer dingen (één peer uit de stapel)
+    const k = (knoop ? scene.getObjectByName(knoop) : scene).clone(true);
+    k.position.set(0, 0, 0); k.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(k), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
     k.position.sub(c);
     const g = new THREE.Group(); g.add(k); g.scale.setScalar(maat / Math.max(s.x, s.y, s.z));
     k.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.envMapIntensity = 1.1; } });
     return g;
-  }, [scene, maat]);
+  }, [scene, maat, knoop]);
   return <primitive object={kloon} />;
 }
 
 // Een ding dat soepel naar zijn stand voor de huidige sectie glijdt.
-function Ding({ id, naam, maat, draai = 0.12, children }) {
-  // zonder naam: children is het ding zelf (een glazen bel)
+function Ding({ id, naam, maat, knoop, draai = 0.12, children }) {
   const ref = useRef(), binnen = useRef();
   const { viewport, size } = useThree();
   const tijd = useRef(0);
@@ -77,19 +79,9 @@ function Ding({ id, naam, maat, draai = 0.12, children }) {
   return (
     <group ref={ref}>
       <Float speed={S.still ? 0 : 1.4} rotationIntensity={0.25} floatIntensity={0.6}>
-        <group ref={binnen}>{naam ? <Model naam={naam} maat={maat} /> : children}</group>
+        <group ref={binnen}>{naam ? <Model naam={naam} maat={maat} knoop={knoop} /> : children}</group>
       </Float>
     </group>
-  );
-}
-
-// Een glazen bel, zoals de bellen op peachweb: alleen licht en weerspiegeling.
-function Bel({ r }) {
-  return (
-    <mesh>
-      <sphereGeometry args={[r, 48, 32]} />
-      <meshPhysicalMaterial transparent roughness={0.02} metalness={0} transmission={1} thickness={0.35} ior={1.25} iridescence={1} iridescenceIOR={1.3} clearcoat={1} envMapIntensity={1.4} color="#ffffff" />
-    </mesh>
   );
 }
 
@@ -103,13 +95,12 @@ export default function Scene() {
         <directionalLight position={[-4, 1, -2]} intensity={1.4} color="#b04ad1" />
         <directionalLight position={[2, -3, 2]} intensity={0.6} color="#38c6f4" />
         <Ding id="appel" naam="food_apple_01" maat={2.3} draai={0.18} />
+        <Ding id="peer" naam="food_pears_asian_01" knoop="food_pears_asian_01_a" maat={1.3} draai={0.14} />
         <Ding id="varen" naam="fern_02" maat={2.6} draai={0.04} />
-        <Ding id="handschoen" naam="garden_gloves_01" maat={1.6} draai={0.1} />
-        <Ding id="bel1"><Bel r={0.55} /></Ding>
-        <Ding id="bel2"><Bel r={0.42} /></Ding>
+        <Ding id="mand" naam="wicker_basket_01" maat={1.9} draai={0.06} />
       </Suspense>
     </Canvas>
   );
 }
 
-["food_apple_01", "fern_02", "garden_gloves_01"].forEach((n) => useGLTF.preload(MODEL(n)));
+["food_apple_01", "food_pears_asian_01", "fern_02", "wicker_basket_01"].forEach((n) => useGLTF.preload(MODEL(n)));

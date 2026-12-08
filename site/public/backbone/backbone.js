@@ -92,7 +92,7 @@
   // ── het dock ─────────────────────────────────────────────────────────
   function bouwDock() {
     const dock = C.dock || [], menu = C.menu || dock, knop = C.knop;
-    const anderen = FAMILIE.filter((f) => f.id !== C.site);
+    const anderen = C.familie === false ? [] : FAMILIE.filter((f) => f.id !== C.site);
     const pil = (r) => `<label><input type="radio" name="${r[0]}" value="${r[1]}"><span>${r[2]}</span></label>`;
     const weergave = `<form class="gb-weergave gb-tab-weergave" aria-label="${T("Weergave", "Display")}">
 <fieldset class="gb-wg-groep"><legend class="gb-label">${T("Kleur", "Colour")}</legend><div class="gb-pil" style="--n:3">${[["kleur", "auto", "Auto"], ["kleur", "licht", T("Licht", "Light")], ["kleur", "donker", T("Donker", "Dark")]].map(pil).join("")}</div><p class="gb-wg-uitleg">${T("Auto: overdag licht, 's avonds donker (19:00 tot 07:00).", "Auto: light by day, dark in the evening (19:00 to 07:00).")}</p></fieldset>
@@ -105,7 +105,7 @@
     const nav = document.createElement("nav");
     nav.className = "gb-dock"; nav.dataset.tab = "menu"; nav.setAttribute("aria-label", T("Hoofdmenu", "Main menu"));
     nav.innerHTML = `<div class="gb-vel" id="gb-vel" inert><div class="gb-vel-binnen"><div class="gb-vel-inhoud">
-<div class="gb-vel-top"><img class="gb-logo-licht" src="${C.logoLicht || "/merk/woordmerk-primair-antraciet.svg"}" alt="GRØNN" width="80" height="16"><img class="gb-logo-donker" src="${C.logoDonker || "/merk/woordmerk-primair.svg"}" alt="GRØNN" width="80" height="16"><p class="gb-label"><span class="gb-tab-menu">Menu</span><span class="gb-tab-weergave">${T("Weergave", "Display")}</span></p></div>
+<div class="gb-vel-top">${C.logoTekst ? `<span class="gb-logo-tekst">${esc(C.logoTekst)}</span>` : `<img class="gb-logo-licht" src="${C.logoLicht || "/merk/woordmerk-primair-antraciet.svg"}" alt="GRØNN" width="80" height="16"><img class="gb-logo-donker" src="${C.logoDonker || "/merk/woordmerk-primair.svg"}" alt="GRØNN" width="80" height="16">`}<p class="gb-label"><span class="gb-tab-menu">Menu</span><span class="gb-tab-weergave">${T("Weergave", "Display")}</span></p></div>
 <ul class="gb-menu-lijst gb-tab-menu">${menu.map((m) => `<li><a class="gb-menu-link" href="${m.href}"${cur(m.href)}>${ico(m.ico)}<span class="gb-menu-naam">${esc(m.naam)}</span></a></li>`).join("")}</ul>
 ${anderen.length ? `<p class="gb-label gb-tab-menu">${T("De familie", "The family")}</p><div class="gb-familie gb-tab-menu">${anderen.map((f) => `<a href="${f.href}">${f.naam}<span>${f.sub}</span></a>`).join("")}</div>` : ""}
 ${weergave}
@@ -153,7 +153,7 @@ ${knop ? `<li class="gb-breed"><a class="gb-vak gb-hulp" href="${knop.href}"><sp
 
   // ── flapjes en sneltoetsen ───────────────────────────────────────────
   function bouwFlapjes() {
-    const ander = FAMILIE.find((f) => f.id !== C.site);
+    const ander = C.familie === false ? null : FAMILIE.find((f) => f.id !== C.site);
     if (ander) {
       const a = document.createElement("a");
       a.className = "gb-flap gb-flap-links"; a.href = ander.href;
