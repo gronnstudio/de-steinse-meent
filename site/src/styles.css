@@ -41,12 +41,13 @@ html:not(.gb-donker) body .gb-dock[data-open] .gb-pil label:has(:checked){color:
 
 /* ───── lagen: gloed achter, 3D erboven ───── */
 .gloed{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.gloed i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.45;transition:background-color 1.6s ease}
+.gloed i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.45}
 .gloed i:nth-child(1){width:60vw;height:60vw;left:-20vw;top:30vh;background:var(--paars)}
 .gloed i:nth-child(2){width:40vw;height:40vw;right:-12vw;top:-10vh;background:var(--blauw);opacity:.28}
-.gloed i:nth-child(3){width:46vw;height:46vw;right:2vw;bottom:-20vw;background:#2f8f4e;opacity:.4}
-/* in de bos-secties kleurt de grote gloed bosgroen: het gaat om een voedselbos */
-body[data-sectie="verhaal"] .gloed i:nth-child(1),body[data-sectie="tijdlijn"] .gloed i:nth-child(1),body[data-sectie="meedoen"] .gloed i:nth-child(1){background-color:#2a8a4a}
+.gloed i:nth-child(3){width:30vw;height:30vw;right:10vw;bottom:-14vw;background:#5d3a00;opacity:.3}
+/* gebladerte: echte struiken áchter de tekst, vanaf de randen */
+.blad-laag{position:fixed;inset:0;z-index:0;pointer-events:none}
+.blad-laag,.blad-laag *{pointer-events:none!important}
 .podium{position:fixed;inset:0;z-index:5;pointer-events:none}
 .podium canvas{display:block}
 /* react-three-fiber zet pointer-events:auto op zijn eigen laag; die mag geen klikken vangen */
