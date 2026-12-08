@@ -13,14 +13,14 @@ const MODEL = (n) => `/modellen/${n}/${n}.gltf`;
 // Per sectie: waar elk ding staat. x en y in schermbreedtes (−1..1), z diepte,
 // s schaal, r draaiing. o = zichtbaar (0..1).
 const STANDEN = {
-  top: { appel: { x: 0.5, y: 0.02, z: 0, s: 0.74, r: [0.2, 0.6, -0.15], m: { x: 0.5, y: 0.5, s: 0.4 } }, varen: { x: 1.02, y: -0.98, z: -0.3, s: 0.9, o: 1 }, peer: { x: 0.02, y: 0.52, z: -1.2, s: 0.8, r: [0.3, 0.4, 0.5], o: 1, m: { x: -0.2, y: 0.62, s: 0.5 } }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
-  verhaal: { appel: { x: 0.6, y: 0.25, z: -1, s: 0.62, r: [0.6, 2.4, 0.2] }, varen: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, peer: { x: 0.78, y: -0.5, z: 0, s: 0.9, r: [0.2, 2.6, -0.4], o: 1 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
-  brief: { appel: { x: -0.45, y: 0.05, z: -0.6, s: 0.8, r: [0.1, 4.2, -0.3] }, varen: { x: -0.8, y: -0.85, z: -0.4, s: 1.1, o: 1 }, peer: { x: -0.78, y: 0.6, z: -1.3, s: 0.8, r: [-0.2, 2, 0.4], o: 1 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
-  muur: { appel: { x: 0.86, y: 0.7, z: -1.6, s: 0.38, r: [0.5, 6, 0.4] }, varen: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, peer: { x: -1.3, y: 1, z: 0, s: 0.5, o: 0 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
+  top: { appel: { x: 0.5, y: 0.02, z: 0, s: 0.74, r: [0.2, 0.6, -0.15], m: { x: 0.5, y: 0.5, s: 0.4 } }, peer: { x: 0.02, y: 0.52, z: -1.2, s: 0.8, r: [0.3, 0.4, 0.5], o: 1, m: { x: -0.2, y: 0.62, s: 0.5 } }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
+  verhaal: { appel: { x: 0.6, y: 0.25, z: -1, s: 0.62, r: [0.6, 2.4, 0.2] }, peer: { x: 0.78, y: -0.5, z: 0, s: 0.9, r: [0.2, 2.6, -0.4], o: 1 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
+  brief: { appel: { x: -0.45, y: 0.05, z: -0.6, s: 0.8, r: [0.1, 4.2, -0.3] }, peer: { x: -0.78, y: 0.6, z: -1.3, s: 0.8, r: [-0.2, 2, 0.4], o: 1 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
+  muur: { appel: { x: 0.86, y: 0.7, z: -1.6, s: 0.38, r: [0.5, 6, 0.4] }, peer: { x: -1.3, y: 1, z: 0, s: 0.5, o: 0 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
   // Routekaart: de appel zweeft, valt en belandt in de mand (zie Ding)
-  tijdlijn: { appel: { x: 0.78, y: 0.5, z: 0, s: 0.26, r: [0.1, 7.6, 0] }, varen: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, peer: { x: -1.3, y: 1, z: 0, s: 0.5, o: 0 }, mand: { x: 0.74, y: -0.6, z: 0, s: 0.72, r: [0.45, 0.9, 0], o: 1, m: { x: 0.66, y: -0.68, s: 0.34 } } },
-  geld: { appel: { x: 0.86, y: 0.7, z: -1.6, s: 0.38, r: [0.4, 9, -0.2] }, varen: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, peer: { x: -1.3, y: 1, z: 0, s: 0.5, o: 0 }, mand: { x: 0.9, y: -0.78, z: 0, s: 0.55, r: [0.4, 0.9, 0], o: 1 } },
-  meedoen: { appel: { x: 0.7, y: 0.6, z: -1, s: 0.42, r: [0.15, 10.6, 0] }, varen: { x: -0.95, y: -0.9, z: -0.5, s: 1, o: 1 }, peer: { x: 0.42, y: 0.72, z: -1.6, s: 0.6, r: [0.2, 1.2, -0.4], o: 1 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
+  tijdlijn: { appel: { x: 0.78, y: 0.5, z: 0, s: 0.26, r: [0.1, 7.6, 0] }, peer: { x: -1.3, y: 1, z: 0, s: 0.5, o: 0 }, mand: { x: 0.74, y: -0.6, z: 0, s: 0.72, r: [0.45, 0.9, 0], o: 1, m: { x: 0.66, y: -0.68, s: 0.34 } } },
+  geld: { appel: { x: 0.86, y: 0.7, z: -1.6, s: 0.38, r: [0.4, 9, -0.2] }, peer: { x: -1.3, y: 1, z: 0, s: 0.5, o: 0 }, mand: { x: 0.9, y: -0.78, z: 0, s: 0.55, r: [0.4, 0.9, 0], o: 1 } },
+  meedoen: { appel: { x: 0.7, y: 0.6, z: -1, s: 0.42, r: [0.15, 10.6, 0] }, peer: { x: 0.42, y: 0.72, z: -1.6, s: 0.6, r: [0.2, 1.2, -0.4], o: 1 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
 };
 
 // Bij de voet: de appel naast de naam, de rest weg.
@@ -178,7 +178,6 @@ export default function Scene() {
         <directionalLight position={[2, -3, 2]} intensity={0.6} color="#38c6f4" />
         <Ding id="appel" naam="food_apple_01" maat={2.3} draai={0.18} />
         <Ding id="peer" naam="food_pears_asian_01" knoop="food_pears_asian_01_a" maat={1.3} draai={0.14} />
-        <Ding id="varen" naam="fern_02" maat={2.6} draai={0.04} />
         <Ding id="mand" naam="wicker_basket_01" maat={1.9} draai={0.06} />
         <Bloemenrand />
       </Suspense>
@@ -186,4 +185,4 @@ export default function Scene() {
   );
 }
 
-["food_apple_01", "food_pears_asian_01", "fern_02", "wicker_basket_01", "periwinkle_plant", "celandine_01"].forEach((n) => useGLTF.preload(MODEL(n)));
+["food_apple_01", "food_pears_asian_01", "wicker_basket_01", "periwinkle_plant", "celandine_01"].forEach((n) => useGLTF.preload(MODEL(n)));
