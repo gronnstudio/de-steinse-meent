@@ -1,5 +1,5 @@
-// Eén echte appel die met je meescrolt, met een peer, een varen en een oogstmand
-// eromheen: zoals
+// Eén echte appel die met je meescrolt, met lagen van het voedselbos eromheen
+// (peer, varen, brandnetel, maagdenpalm) en een oogstmand: zoals
 // bee.vercel.app, maar voor de Meent. Modellen en licht: Poly Haven (CC0).
 import { Suspense, useLayoutEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
@@ -13,13 +13,13 @@ const MODEL = (n) => `/modellen/${n}/${n}.gltf`;
 // Per sectie: waar elk ding staat. x en y in schermbreedtes (−1..1), z diepte,
 // s schaal, r draaiing. o = zichtbaar (0..1).
 const STANDEN = {
-  top: { appel: { x: 0.5, y: 0.02, z: 0, s: 0.74, r: [0.2, 0.6, -0.15], m: { x: 0.5, y: 0.5, s: 0.4 } }, varen: { x: 1.02, y: -0.98, z: -0.3, s: 0.9, o: 1 }, peer: { x: 0.02, y: 0.52, z: -1.2, s: 0.8, r: [0.3, 0.4, 0.5], o: 1, m: { x: -0.2, y: 0.62, s: 0.5 } }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
-  verhaal: { appel: { x: 0.6, y: 0.25, z: -1, s: 0.62, r: [0.6, 2.4, 0.2] }, varen: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, peer: { x: -1.3, y: 1, z: 0, s: 0.5, o: 0 }, mand: { x: 0.72, y: -0.5, z: 0, s: 0.68, r: [0.35, 0.6, 0], o: 1 } },
-  brief: { appel: { x: -0.45, y: 0.05, z: -0.6, s: 0.8, r: [0.1, 4.2, -0.3] }, varen: { x: -0.8, y: -0.85, z: -0.4, s: 1.1, o: 1 }, peer: { x: -0.78, y: 0.6, z: -1.3, s: 0.8, r: [-0.2, 2, 0.4], o: 1 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
-  muur: { appel: { x: 0.86, y: 0.7, z: -1.6, s: 0.38, r: [0.5, 6, 0.4] }, varen: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, peer: { x: -1.3, y: 1, z: 0, s: 0.5, o: 0 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
-  tijdlijn: { appel: { x: 0.7, y: 0.35, z: -0.8, s: 0.55, r: [-0.2, 7.6, 0.1] }, varen: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, peer: { x: 0.74, y: -0.45, z: 0, s: 0.9, r: [0.2, 2.2, -0.5], o: 1 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
-  geld: { appel: { x: 0.86, y: 0.7, z: -1.6, s: 0.38, r: [0.4, 9, -0.2] }, varen: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, peer: { x: -1.3, y: 1, z: 0, s: 0.5, o: 0 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
-  meedoen: { appel: { x: 0.7, y: 0.6, z: -1, s: 0.42, r: [0.15, 10.6, 0] }, varen: { x: -0.95, y: -0.9, z: -0.5, s: 1, o: 1 }, peer: { x: 0.42, y: 0.72, z: -1.6, s: 0.6, r: [0.2, 1.2, -0.4], o: 1 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
+  top: { appel: { x: 0.5, y: 0.02, z: 0, s: 0.74, r: [0.2, 0.6, -0.15], m: { x: 0.5, y: 0.5, s: 0.4 } }, varen: { x: 1.02, y: -0.98, z: -0.3, s: 0.9, o: 1 }, peer: { x: 0.02, y: 0.52, z: -1.2, s: 0.8, r: [0.3, 0.4, 0.5], o: 1, m: { x: -0.2, y: 0.62, s: 0.5 } }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, netel: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, maagdenpalm: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
+  verhaal: { appel: { x: 0.6, y: 0.25, z: -1, s: 0.62, r: [0.6, 2.4, 0.2] }, varen: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, peer: { x: -1.3, y: 1, z: 0, s: 0.5, o: 0 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, netel: { x: 0.8, y: -0.62, z: 0, s: 1, r: [0, 0.4, 0], o: 1 }, maagdenpalm: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
+  brief: { appel: { x: -0.45, y: 0.05, z: -0.6, s: 0.8, r: [0.1, 4.2, -0.3] }, varen: { x: -0.8, y: -0.85, z: -0.4, s: 1.1, o: 1 }, peer: { x: -0.78, y: 0.6, z: -1.3, s: 0.8, r: [-0.2, 2, 0.4], o: 1 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, netel: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, maagdenpalm: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
+  muur: { appel: { x: 0.86, y: 0.7, z: -1.6, s: 0.38, r: [0.5, 6, 0.4] }, varen: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, peer: { x: -1.3, y: 1, z: 0, s: 0.5, o: 0 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, netel: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, maagdenpalm: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
+  tijdlijn: { appel: { x: 0.7, y: 0.35, z: -0.8, s: 0.55, r: [-0.2, 7.6, 0.1] }, varen: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, peer: { x: 0.74, y: -0.45, z: 0, s: 0.9, r: [0.2, 2.2, -0.5], o: 1 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, netel: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, maagdenpalm: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
+  geld: { appel: { x: 0.86, y: 0.7, z: -1.6, s: 0.38, r: [0.4, 9, -0.2] }, varen: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, peer: { x: -1.3, y: 1, z: 0, s: 0.5, o: 0 }, mand: { x: 0.9, y: -0.78, z: 0, s: 0.55, r: [0.4, 0.9, 0], o: 1 }, netel: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, maagdenpalm: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 } },
+  meedoen: { appel: { x: 0.7, y: 0.6, z: -1, s: 0.42, r: [0.15, 10.6, 0] }, varen: { x: -0.95, y: -0.9, z: -0.5, s: 1, o: 1 }, peer: { x: 0.42, y: 0.72, z: -1.6, s: 0.6, r: [0.2, 1.2, -0.4], o: 1 }, mand: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, netel: { x: 1.3, y: -1.1, z: 0, s: 0.5, o: 0 }, maagdenpalm: { x: 1.02, y: -0.95, z: -0.2, s: 0.9, r: [0.2, 0, 0], o: 1 } },
 };
 
 // Laadt een Poly Haven-model en zet het op zijn midden, met hoogte `maat`.
@@ -98,9 +98,11 @@ export default function Scene() {
         <Ding id="peer" naam="food_pears_asian_01" knoop="food_pears_asian_01_a" maat={1.3} draai={0.14} />
         <Ding id="varen" naam="fern_02" maat={2.6} draai={0.04} />
         <Ding id="mand" naam="wicker_basket_01" maat={1.9} draai={0.06} />
+        <Ding id="netel" naam="nettle_plant" knoop="nettle_plant_tall_a_LOD0" maat={2.2} draai={0.05} />
+        <Ding id="maagdenpalm" naam="periwinkle_plant" knoop="periwinkle_plant_01_LOD0" maat={1.8} draai={0.05} />
       </Suspense>
     </Canvas>
   );
 }
 
-["food_apple_01", "food_pears_asian_01", "fern_02", "wicker_basket_01"].forEach((n) => useGLTF.preload(MODEL(n)));
+["food_apple_01", "food_pears_asian_01", "fern_02", "wicker_basket_01", "nettle_plant", "periwinkle_plant"].forEach((n) => useGLTF.preload(MODEL(n)));
