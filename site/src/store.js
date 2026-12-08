@@ -1,6 +1,7 @@
 // Gedeelde stand tussen de pagina (scroll) en de 3D-scène, zonder re-renders.
 export const S = {
   sectie: "top", // welke sectie in beeld is
+  voet: false, // de voet is in beeld (bloemenrand)
   tiles: [], // indexen van de gekozen tegels (Meentmuur)
   still: false, // minder beweging
   pointer: [0, 0],
