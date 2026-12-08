@@ -62,13 +62,6 @@ main,.voet{position:relative;z-index:2}
 
 /* ───── opening: zelfde nacht als de rest, met paarse gloed ───── */
 .held{position:relative;min-height:max(100svh,640px);display:grid;grid-template-rows:1fr auto;padding:120px var(--rand) 132px}
-/* de lucht hoort bij de opening maar ligt onder de 3D-laag, ook op de telefoon */
-.lucht{position:absolute;left:0;right:0;top:0;height:max(100svh,640px);z-index:0;overflow:hidden;pointer-events:none;
-  background:
-    radial-gradient(60% 55% at 72% 62%,rgba(176,74,209,.42),transparent 70%),
-    radial-gradient(45% 40% at 12% 90%,rgba(0,154,200,.3),transparent 70%),
-    radial-gradient(35% 30% at 85% 10%,rgba(255,235,0,.08),transparent 70%),
-    linear-gradient(180deg,#1a0c2c 0%,var(--nacht) 100%)}
 .held>*{position:relative}
 .boven{align-self:start;color:var(--dim);margin:0}
 .held h1{align-self:end;font-size:clamp(3.4rem,11.5vw,11rem);font-weight:800;letter-spacing:-.055em;line-height:.84;color:#fff;margin:0 0 28px}
@@ -84,7 +77,7 @@ main,.voet{position:relative;z-index:2}
 }
 
 /* ───── band ───── */
-.band{overflow:hidden;border-block:1px solid var(--lijn);background:var(--nacht)}
+.band{overflow:hidden;border-block:1px solid var(--lijn)}
 .band-spoor{display:flex;width:max-content;padding:18px 0;font:700 clamp(1.4rem,2.6vw,2.2rem) var(--display);letter-spacing:-.02em;color:var(--lila);animation:loop 50s linear infinite}
 .band-spoor span{white-space:nowrap}
 @keyframes loop{to{transform:translateX(-50%)}}
