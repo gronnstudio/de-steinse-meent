@@ -106,6 +106,7 @@ function Muur() {
       <div className="muur-kaart rijs">
         <Plattegrond mijn={mijn} />
         <ul className="zones mono">{Object.values(ZONES).map((z) => <li key={z.naam}><i style={{ background: z.kleur }} />{z.naam}</li>)}<li><i className="jij" />Jouw {tegelTxt}</li></ul>
+        <p className="fijn">{COLS * ROWS} tegels van € 100 = € {(COLS * ROWS * 100).toLocaleString("nl-NL")}, het doel van fase 1. Met kleinere bedragen delen meer mensen een tegel.</p>
       </div>
       <div className="muur-kies rijs">
         <div className="tiers" role="radiogroup" aria-label="Kies je bijdrage">
@@ -124,7 +125,7 @@ function Muur() {
         <p className="akte-naam">op naam van <input type="text" placeholder="jouw naam" maxLength={32} value={naam} onChange={(e) => zetNaam(e.target.value)} aria-label="Naam op de boomakte" /></p>
         <dl>
           <div><dt>Soort</dt><dd>{T.soort}</dd></div>
-          <div><dt>Plek</dt><dd>{ZONES[eerste.z].naam} · tegel {eerste.i + 1}{mijn.length > 1 ? " t/m " + (mijn[mijn.length - 1].i + 1) : ""}</dd></div>
+          <div><dt>Plek</dt><dd>{ZONES[eerste.z].naam} · {mijn.length > 1 ? `${mijn.length} tegels rond nr. ${eerste.i + 1}` : `tegel nr. ${eerste.i + 1}`}</dd></div>
           <div><dt>Geplant</dt><dd>Aanplantdag, november 2027</dd></div>
           <div><dt>In 2040</dt><dd>{T.winst}</dd></div>
         </dl>
