@@ -86,7 +86,7 @@ main,.voet{position:relative;z-index:2}
 
 /* ───── band ───── */
 .band{overflow:hidden;border-block:1px solid var(--lijn)}
-.band-spoor{display:flex;width:max-content;padding:18px 0;font:700 clamp(1.4rem,2.6vw,2.2rem) var(--display);letter-spacing:-.02em;color:var(--blad);animation:loop 50s linear infinite}
+.band-spoor{display:flex;width:max-content;padding:18px 0;font:700 clamp(1.4rem,2.6vw,2.2rem) var(--display);letter-spacing:-.02em;color:var(--lila);animation:loop 50s linear infinite}
 .band-spoor span{white-space:nowrap}
 @keyframes loop{to{transform:translateX(-50%)}}
 
