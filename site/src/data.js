@@ -20,7 +20,7 @@ export const ZONES = {
 export const TIERS = [
   { id: "zaad", amt: 25, t: "Zaadje", d: "Een bodembedekker of kruid. Met drie anderen vul je een tegel.", soort: "Bosaardbei en daslook", zone: "zb", winst: "een tapijt van bosaardbeien" },
   { id: "struik", amt: 50, t: "Bessenstruik", d: "Een struik vol bessen op ooghoogte. Een halve tegel.", soort: "Zwarte bes of honingbes", zone: "zb", winst: "± 4 kg bessen per jaar" },
-  { id: "boom", amt: 100, t: "Fruitboom", d: "Een hoogstam fruitboom. Eén hele tegel.", soort: "Hoogstam appel of peer", zone: "zc", winst: "± 40 kg fruit per jaar", pop: true },
+  { id: "boom", amt: 100, t: "Tegel bos", d: "Eén hele tegel (± 18 m²), waar fruitbomen, struiken en kruiden samen in komen.", soort: "Fruitbomen, bessen en kruiden samen", zone: "zc", winst: "een stukje bos vol fruit", pop: true },
   { id: "noot", amt: 250, t: "Notenboom", d: "Een walnoot of tamme kastanje: de reuzen van het bos.", soort: "Walnoot of tamme kastanje", zone: "zc", winst: "± 25 kg noten en schaduw voor 4" },
   { id: "partner", amt: 1000, t: "Meentpartner", d: "Tien tegels voor een bedrijf, familie of club, met naambordje bij de entree.", soort: "Boom, struiken en kruiden samen", zone: "zc", winst: "een eigen hoekje bos" },
 ];
@@ -43,4 +43,4 @@ export const MIJLPALEN = [
   { j: 2040, w: "2040", t: "Een bos van Stein", d: "Tonnen oogst per jaar en een plek die bij het dorp hoort.", v: 1 },
 ];
 
-export const ROLLEN = ["een tegel claimen bij de lancering", "meentlid worden", "in het kernteam of bestuur", "als school of zorgpartner meedoen", "grond aanbieden", "sponsoren als bedrijf"];
+export const ROLLEN = ["een tegel claimen", "meentlid worden", "in het kernteam of bestuur", "als school of zorgpartner meedoen", "grond aanbieden", "sponsoren als bedrijf"];

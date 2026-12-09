@@ -16,6 +16,17 @@ function useRegie() {
       let nu = "top";
       document.querySelectorAll("[data-sectie]").forEach((el) => { if (el.getBoundingClientRect().top <= innerHeight / 3) nu = el.dataset.sectie; });
       S.sectie = nu;
+      document.body.dataset.sectie = nu;
+      // de gekozen tegel op de plattegrond (Meentmuur), in schermpixels
+      const t = document.querySelector(".plattegrond i.mijn");
+      const r = t && t.getBoundingClientRect();
+      S.tegel = r && r.bottom > 0 && r.top < innerHeight ? { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width } : null;
+      // voortgang door de routekaart, 0..1
+      const rk = document.getElementById("tijdlijn")?.getBoundingClientRect();
+      S.route = rk ? Math.min(1, Math.max(0, (innerHeight / 3 - rk.top) / Math.max(1, rk.height - innerHeight * 0.66))) : 0;
+      // de stengel langs de routekaart groeit mee met scrollen
+      const ol = document.querySelector(".route");
+      if (ol) { const ro = ol.getBoundingClientRect(); ol.style.setProperty("--groei", Math.min(1, Math.max(0, (innerHeight * 0.65 - ro.top) / ro.height)).toFixed(3)); }
       const voet = document.querySelector(".voet");
       S.voet = !!voet && voet.getBoundingClientRect().top < innerHeight * 0.9;
       raf = requestAnimationFrame(tik);
@@ -95,6 +106,7 @@ function Muur() {
       <div className="muur-kaart rijs">
         <Plattegrond mijn={mijn} />
         <ul className="zones mono">{Object.values(ZONES).map((z) => <li key={z.naam}><i style={{ background: z.kleur }} />{z.naam}</li>)}<li><i className="jij" />Jouw {tegelTxt}</li></ul>
+        <p className="fijn">{COLS * ROWS} tegels van € 100 = € {(COLS * ROWS * 100).toLocaleString("nl-NL")}, het doel van fase 1. Met kleinere bedragen delen meer mensen een tegel.</p>
       </div>
       <div className="muur-kies rijs">
         <div className="tiers" role="radiogroup" aria-label="Kies je bijdrage">
@@ -113,7 +125,7 @@ function Muur() {
         <p className="akte-naam">op naam van <input type="text" placeholder="jouw naam" maxLength={32} value={naam} onChange={(e) => zetNaam(e.target.value)} aria-label="Naam op de boomakte" /></p>
         <dl>
           <div><dt>Soort</dt><dd>{T.soort}</dd></div>
-          <div><dt>Plek</dt><dd>{ZONES[eerste.z].naam} · tegel {eerste.i + 1}{mijn.length > 1 ? " t/m " + (mijn[mijn.length - 1].i + 1) : ""}</dd></div>
+          <div><dt>Plek</dt><dd>{ZONES[eerste.z].naam} · {mijn.length > 1 ? `${mijn.length} tegels rond nr. ${eerste.i + 1}` : `tegel nr. ${eerste.i + 1}`}</dd></div>
           <div><dt>Geplant</dt><dd>Aanplantdag, november 2027</dd></div>
           <div><dt>In 2040</dt><dd>{T.winst}</dd></div>
         </dl>
@@ -130,7 +142,7 @@ function Muur() {
 
 // ───────── formulier ─────────
 function Formulier() {
-  const [stand, zetStand] = useState({ s: "rust" });
+  const [stand, zetStand] = useState({ s: typeof location !== "undefined" && location.search.includes("aangemeld") ? "klaar" : "rust" });
   const verstuur = async (e) => {
     e.preventDefault();
     const f = e.currentTarget;
@@ -143,25 +155,28 @@ function Formulier() {
       if (!r.ok || j.success === false || j.success === "false") throw new Error(j.message || r.status);
       f.reset();
       zetStand({ s: "klaar" });
-    } catch {
-      const body = `Naam: ${data.naam}\nE-mail: ${data.email}\nIk wil: ${data.rol}`;
-      zetStand({ s: "fout", mail: `mailto:hello@gronn.studio?subject=${encodeURIComponent("Aanmelding De Steinse Meent")}&body=${encodeURIComponent(body)}` });
+    } catch (fout) {
+      // Lukt het via de achtergrond niet (bv. formulier nog niet geactiveerd of verzoek
+      // geblokkeerd), dan gewoon als normaal formulier versturen. FormSubmit stuurt je
+      // daarna terug naar deze pagina (_next).
+      console.warn("Aanmelden via fetch mislukt, val terug op gewoon versturen:", fout);
+      f.submit();
     }
   };
   return (
     <form className="form rijs" onSubmit={verstuur} action="https://formsubmit.co/hello@gronn.studio" method="POST">
       <input type="hidden" name="_subject" value="Aanmelding De Steinse Meent" />
       <input type="hidden" name="_template" value="table" />
+      <input type="hidden" name="_next" value="https://desteinsemeent.nl/?aangemeld#meedoen" />
       <input type="text" name="_honey" className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-      <label>Naam<input type="text" name="naam" required autoComplete="name" /></label>
-      <label>E-mail<input name="email" type="email" required autoComplete="email" /></label>
-      <label>Ik wil<select name="rol">{ROLLEN.map((r) => <option key={r}>{r}</option>)}</select></label>
+      <label>Naam<input type="text" name="naam" required autoComplete="name" placeholder="Bijv. Sanne de Vries" /></label>
+      <label>E-mail<input name="email" type="email" required autoComplete="email" placeholder="naam@voorbeeld.nl" /></label>
+      <label>Ik wil<select name="rol" required defaultValue=""><option value="" disabled>Kies wat je wilt doen</option>{ROLLEN.map((r) => <option key={r}>{r}</option>)}</select></label>
       <button className="knop geel" type="submit" disabled={stand.s === "bezig"}>Zet me op de lijst</button>
       <p className="fijn" aria-live="polite">
         {stand.s === "rust" && "We gebruiken je gegevens alleen om je over De Steinse Meent te mailen. Afmelden kan altijd."}
         {stand.s === "bezig" && "Versturen…"}
         {stand.s === "klaar" && "Bedankt! Je staat op de lijst. Je hoort van ons zodra de crowdfunding opent."}
-        {stand.s === "fout" && <>Versturen lukte niet. <a href={stand.mail}>Stuur je aanmelding per mail</a>.</>}
       </p>
     </form>
   );
@@ -204,6 +219,7 @@ export default function App() {
   return (
     <>
       <div className="gloed" aria-hidden="true"><i /><i /><i /></div>
+      <div className="bladerdak" aria-hidden="true"><img className="kruin l" src="/blad/boomkruin.webp" alt="" /><img className="kruin r" src="/blad/boomkruin.webp" alt="" /></div>
       <div className="podium" aria-hidden="true">{gl && <Suspense fallback={null}><Scene /></Suspense>}</div>
 
       <main id="main">
