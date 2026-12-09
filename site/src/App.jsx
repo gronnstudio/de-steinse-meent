@@ -3,7 +3,6 @@ import { S, setTiles } from "./store.js";
 import { COLS, ROWS, TIERS, BUDGET, MIJLPALEN, ROLLEN, ZONES, zone } from "./data.js";
 
 const Scene = lazy(() => import("./scene/Scene.jsx"));
-const Gebladerte = lazy(() => import("./scene/Scene.jsx").then((m) => ({ default: m.Gebladerte })));
 const eur = (n) => "€ " + Math.round(n).toLocaleString("nl-NL");
 const kanWebGL = () => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; } };
 
@@ -220,7 +219,7 @@ export default function App() {
   return (
     <>
       <div className="gloed" aria-hidden="true"><i /><i /><i /></div>
-      <div className="blad-laag" aria-hidden="true">{gl && <Suspense fallback={null}><Gebladerte /></Suspense>}</div>
+      <div className="bladerdak" aria-hidden="true"><img className="kruin l" src="/blad/boomkruin.webp" alt="" /><img className="kruin r" src="/blad/boomkruin.webp" alt="" /></div>
       <div className="podium" aria-hidden="true">{gl && <Suspense fallback={null}><Scene /></Suspense>}</div>
 
       <main id="main">

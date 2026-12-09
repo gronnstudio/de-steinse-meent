@@ -45,9 +45,14 @@ html:not(.gb-donker) body .gb-dock[data-open] .gb-pil label:has(:checked){color:
 .gloed i:nth-child(1){width:60vw;height:60vw;left:-20vw;top:30vh;background:var(--paars)}
 .gloed i:nth-child(2){width:40vw;height:40vw;right:-12vw;top:-10vh;background:var(--blauw);opacity:.28}
 .gloed i:nth-child(3){width:30vw;height:30vw;right:10vw;bottom:-14vw;background:#5d3a00;opacity:.3}
-/* gebladerte: echte struiken áchter de tekst, vanaf de randen */
-.blad-laag{position:fixed;inset:0;z-index:0;pointer-events:none}
-.blad-laag,.blad-laag *{pointer-events:none!important}
+/* bladerdak: een boomkruin (foto, Pexels 2267547, vrijgesteld) in beide bovenhoeken,
+   áchter de tekst, alsof je onder de bomen staat. Wiegt heel zacht. */
+.bladerdak{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.kruin{position:absolute;top:-6vh;width:clamp(200px,30vw,480px);height:auto;opacity:.85;filter:brightness(.8) saturate(1.05);transform:scaleX(var(--spiegel,1));transform-origin:50% 0;animation:wieg 9s ease-in-out infinite alternate}
+.kruin.r{right:-4vw}
+.kruin.l{left:-6vw;--spiegel:-1;animation-delay:-4s;width:clamp(170px,24vw,380px);top:-10vh}
+@keyframes wieg{from{transform:scaleX(var(--spiegel,1)) rotate(-1.2deg)}to{transform:scaleX(var(--spiegel,1)) rotate(1.4deg)}}
+@media(max-width:760px){.kruin{width:46vw;top:-4vh}.kruin.l{width:34vw;top:-8vh}}
 .podium{position:fixed;inset:0;z-index:5;pointer-events:none}
 .podium canvas{display:block}
 /* react-three-fiber zet pointer-events:auto op zijn eigen laag; die mag geen klikken vangen */

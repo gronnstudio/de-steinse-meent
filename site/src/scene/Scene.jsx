@@ -165,55 +165,6 @@ function Bloemenrand() {
 }
 
 
-// Gebladerte achter de tekst: echte struiken (Poly Haven, CC0) die vanaf de randen
-// het beeld in groeien en zacht wiegen. Eigen laag áchter de inhoud.
-const STRUIKEN = [
-  ["shrub_04", null, -1.3, -1.12, 2.2, 0.4],
-  ["shrub_04", null, 1.3, -1.1, 2.0, 2.6],
-];
-function Struik({ naam, knoop, hoogte }) {
-  const { scene } = useGLTF(MODEL(naam));
-  const kloon = useMemo(() => {
-    const k = (knoop ? scene.getObjectByName(knoop) : scene).clone(true);
-    k.position.set(0, 0, 0); k.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(k), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
-    k.position.set(-c.x, -box.min.y, -c.z);
-    k.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.multiplyScalar(0.6); o.material.envMapIntensity = 0.6; } });
-    const g = new THREE.Group(); g.add(k); g.scale.setScalar(hoogte / sz.y);
-    return g;
-  }, [scene, knoop, hoogte]);
-  return <primitive object={kloon} />;
-}
-function Struiken() {
-  const refs = useRef([]);
-  const { viewport, size } = useThree();
-  useFrame((state) => {
-    const v = viewport.getCurrentViewport(state.camera, [0, 0, -1.5]);
-    const smal = size.width < 760, t = S.still ? 0 : state.clock.elapsedTime;
-    STRUIKEN.forEach(([, , x, y, , draai], i) => {
-      const g = refs.current[i]; if (!g) return;
-      g.position.set(x * v.width / 2 * (smal ? 1.08 : 1), y * v.height / 2, -1.5);
-      g.scale.setScalar(smal ? 0.6 : 1);
-      g.rotation.set(0, draai, Math.sin(t * 0.6 + i * 1.7) * 0.025);
-    });
-  });
-  return STRUIKEN.map(([naam, knoop, , , hoogte], i) => (
-    <group key={i} ref={(el) => (refs.current[i] = el)}><Struik naam={naam} knoop={knoop} hoogte={hoogte} /></group>
-  ));
-}
-export function Gebladerte() {
-  return (
-    <Canvas dpr={[1, 1.5]} gl={{ alpha: true, antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.95 }}
-      camera={{ position: [0, 0, 6], fov: 30 }}>
-      <Suspense fallback={null}>
-        <Environment files="/modellen/studio.hdr" />
-        <directionalLight position={[3, 4, 5]} intensity={1.6} color="#fff1dc" />
-        <directionalLight position={[-4, 1, -2]} intensity={1.2} color="#b04ad1" />
-        <Struiken />
-      </Suspense>
-    </Canvas>
-  );
-}
 
 export default function Scene() {
   return (
