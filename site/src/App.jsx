@@ -143,38 +143,28 @@ function Muur() {
 
 // ───────── formulier ─────────
 function Formulier() {
-  const [stand, zetStand] = useState({ s: typeof location !== "undefined" && location.search.includes("aangemeld") ? "klaar" : "rust" });
+  const [stand, zetStand] = useState({ s: "rust" });
   const verstuur = async (e) => {
     e.preventDefault();
     const f = e.currentTarget;
-    if (f._honey.value) return;
     const data = Object.fromEntries(new FormData(f));
     zetStand({ s: "bezig" });
-    // Na 8 seconden zonder antwoord stoppen we en versturen we gewoon (anders blijft
-    // "Versturen…" eindeloos staan als FormSubmit niet antwoordt).
     const stop = new AbortController();
-    const klok = setTimeout(() => stop.abort(), 8000);
+    const klok = setTimeout(() => stop.abort(), 10000);
     try {
-      const r = await fetch("https://formsubmit.co/ajax/hello@gronn.studio", { method: "POST", signal: stop.signal, headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(data) });
+      const r = await fetch("/api/aanmelden", { method: "POST", signal: stop.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
       const j = await r.json().catch(() => ({}));
-      clearTimeout(klok);
-      if (!r.ok || j.success === false || j.success === "false") throw new Error(j.message || r.status);
+      if (!r.ok || !j.ok) throw new Error(r.status);
       f.reset();
       zetStand({ s: "klaar" });
-    } catch (fout) {
-      // Lukt het via de achtergrond niet (bv. formulier nog niet geactiveerd of verzoek
-      // geblokkeerd), dan gewoon als normaal formulier versturen. FormSubmit stuurt je
-      // daarna terug naar deze pagina (_next).
+    } catch {
+      zetStand({ s: "fout" });
+    } finally {
       clearTimeout(klok);
-      console.warn("Aanmelden via fetch mislukt, val terug op gewoon versturen:", fout);
-      f.submit();
     }
   };
   return (
-    <form className="form rijs" onSubmit={verstuur} action="https://formsubmit.co/hello@gronn.studio" method="POST">
-      <input type="hidden" name="_subject" value="Aanmelding De Steinse Meent" />
-      <input type="hidden" name="_template" value="table" />
-      <input type="hidden" name="_next" value="https://desteinsemeent.nl/?aangemeld#meedoen" />
+    <form className="form rijs" onSubmit={verstuur}>
       <input type="text" name="_honey" className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <label>Naam<input type="text" name="naam" required autoComplete="name" placeholder="Bijv. Sanne de Vries" /></label>
       <label>E-mail<input name="email" type="email" required autoComplete="email" placeholder="naam@voorbeeld.nl" /></label>
@@ -184,6 +174,7 @@ function Formulier() {
         {stand.s === "rust" && "We gebruiken je gegevens alleen om je over De Steinse Meent te mailen. Afmelden kan altijd."}
         {stand.s === "bezig" && "Versturen…"}
         {stand.s === "klaar" && "Bedankt! Je staat op de lijst. Je hoort van ons zodra de crowdfunding opent."}
+        {stand.s === "fout" && <>Dat lukte even niet. Probeer het nog eens of mail <a href="mailto:hello@gronn.studio?subject=Aanmelding%20De%20Steinse%20Meent">hello@gronn.studio</a>.</>}
       </p>
     </form>
   );
