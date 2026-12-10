@@ -149,9 +149,14 @@ function Formulier() {
     if (f._honey.value) return;
     const data = Object.fromEntries(new FormData(f));
     zetStand({ s: "bezig" });
+    // Na 8 seconden zonder antwoord stoppen we en versturen we gewoon (anders blijft
+    // "Versturen…" eindeloos staan als FormSubmit niet antwoordt).
+    const stop = new AbortController();
+    const klok = setTimeout(() => stop.abort(), 8000);
     try {
-      const r = await fetch("https://formsubmit.co/ajax/hello@gronn.studio", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(data) });
+      const r = await fetch("https://formsubmit.co/ajax/hello@gronn.studio", { method: "POST", signal: stop.signal, headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(data) });
       const j = await r.json().catch(() => ({}));
+      clearTimeout(klok);
       if (!r.ok || j.success === false || j.success === "false") throw new Error(j.message || r.status);
       f.reset();
       zetStand({ s: "klaar" });
@@ -159,6 +164,7 @@ function Formulier() {
       // Lukt het via de achtergrond niet (bv. formulier nog niet geactiveerd of verzoek
       // geblokkeerd), dan gewoon als normaal formulier versturen. FormSubmit stuurt je
       // daarna terug naar deze pagina (_next).
+      clearTimeout(klok);
       console.warn("Aanmelden via fetch mislukt, val terug op gewoon versturen:", fout);
       f.submit();
     }
