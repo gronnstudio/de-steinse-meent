@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { S, setTiles } from "./store.js";
 import { COLS, ROWS, TIERS, BUDGET, MIJLPALEN, ROLLEN, ZONES, zone } from "./data.js";
+import Vernieuw from "./Vernieuw.jsx";
 
 const Scene = lazy(() => import("./scene/Scene.jsx"));
 const eur = (n) => "€ " + Math.round(n).toLocaleString("nl-NL");
@@ -224,6 +225,7 @@ export default function App() {
   const [gl] = useState(kanWebGL);
   return (
     <>
+      <Vernieuw />
       <div className="gloed" aria-hidden="true"><i /><i /><i /></div>
       <div className="bladerdak" aria-hidden="true"><img className="kruin l" src="/blad/boomkruin.webp" alt="" /><img className="kruin r" src="/blad/boomkruin.webp" alt="" /></div>
       <div className="podium" aria-hidden="true">{gl && <Suspense fallback={null}><Scene /></Suspense>}</div>
