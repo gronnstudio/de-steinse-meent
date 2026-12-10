@@ -242,3 +242,11 @@ html.gb-stil .rijs,html.gb-stil .regel>span{opacity:1;transform:none}
 html.gb-stil .regel .grad{background-size:100% 100%;-webkit-text-stroke-color:transparent}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rijs,.regel>span{opacity:1;transform:none}.regel .grad{background-size:100% 100%;-webkit-text-stroke-color:transparent}}
 html.gb-contrast{--dim:#ece4f4;--kaart:rgba(20,10,34,.92)}
+
+/* trek om te vernieuwen (alleen als app vanaf het beginscherm) */
+.vernieuw{position:fixed;left:0;right:0;top:env(safe-area-inset-top);z-index:150;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.vernieuw-bol{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#1d1230;border:1px solid rgba(217,200,236,.25);color:var(--geel);box-shadow:0 6px 20px -8px rgba(0,0,0,.5)}
+.vernieuw .mono{margin:.5rem 0 0;color:var(--lila)}
+.vernieuw .draai{animation:draai .8s linear infinite}
+@keyframes draai{to{transform:rotate(360deg)}}
+@media (min-width:768px){.vernieuw{display:none}}
