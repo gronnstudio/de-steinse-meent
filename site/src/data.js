@@ -32,7 +32,7 @@ export const BUDGET = [
 ];
 
 export const MIJLPALEN = [
-  { j: 2026.9, w: "dec 2026", t: "Eerste gesprek", d: "Verkenning met de gemeente Stein." },
+  { j: 2026.9, w: "dec 2026", t: "Eerste gesprek", d: "Verkennend gesprek met de gemeente Stein. Nog geen toezegging." },
   { j: 2027.2, w: "2027", t: "Stichting en plek", d: "Stichting opgericht, perceel gekozen, ontwerp op maat." },
   { j: 2027.5, w: "zomer 2027", t: "Crowdfunding live", d: "De Meentmuur gaat open. Iedereen kan een tegel claimen." },
   { j: 2027.85, w: "nov 2027", t: "Grote aanplantdag", d: "Honderden handen, ±2.500 planten de grond in." },
