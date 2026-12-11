@@ -296,7 +296,7 @@ export default function App() {
           <div className="vertrouwen">
             <div className="rijs"><h3>Stichting</h3><p>Stichting De Steinse Meent (in oprichting). ANBI-status wordt aangevraagd.</p></div>
             <div className="rijs"><h3>Open boek</h3><p>Ieder jaar een openbaar verslag met wat er is geplant, geoogst en uitgegeven.</p></div>
-            <div className="rijs"><h3>Samen met Stein</h3><p>In gesprek met de gemeente over locatie, beleid en een rol als partner.</p></div>
+            <div className="rijs"><h3>Samen met Stein</h3><p>We gaan in gesprek met de gemeente over een mogelijke locatie en een rol als partner. Er is nog niets toegezegd.</p></div>
           </div>
         </section>
 
